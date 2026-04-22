@@ -1,0 +1,231 @@
+"use client";
+
+import { useState } from "react";
+import { BrainCircuit, Send, Sparkles, Database, ArrowRight } from "lucide-react";
+import { useEnergyStore } from "@/stores/useEnergyStore";
+import { useEIAData } from "@/hooks/useEIAData";
+
+const SUGGESTED_PROMPTS = [
+  {
+    text: "Compare Texas vs North Dakota for 2028",
+    category: "Compare",
+  },
+  {
+    text: "Which regions show the strongest growth potential?",
+    category: "Analyze",
+  },
+  {
+    text: "Summarize production outlook for the Permian Basin",
+    category: "Research",
+  },
+  {
+    text: "Why is Alaska production declining?",
+    category: "Investigate",
+  },
+  {
+    text: "Top 3 regions for revenue potential?",
+    category: "Rank",
+  },
+];
+
+export default function AIResearchAssistant() {
+  useEIAData();
+  const chatMessages = useEnergyStore((s) => s.chatMessages);
+  const addChatMessage = useEnergyStore((s) => s.addChatMessage);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function sendMessage(text: string) {
+    if (!text.trim() || isLoading) return;
+
+    const userMsg = {
+      id: `user-${Date.now()}`,
+      role: "user" as const,
+      content: text.trim(),
+      timestamp: Date.now(),
+    };
+    addChatMessage(userMsg);
+    setInput("");
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text.trim() }),
+      });
+      const data = await res.json();
+      addChatMessage({
+        id: `ai-${Date.now()}`,
+        role: "assistant",
+        content:
+          data.response ??
+          "AI provider not configured. Add GROQ_API_KEY, GEMINI_API_KEY, or COHERE_API_KEY to .env.local.",
+        timestamp: Date.now(),
+        isDataBacked: data.isDataBacked ?? false,
+      });
+    } catch {
+      addChatMessage({
+        id: `ai-${Date.now()}`,
+        role: "assistant",
+        content: "Connection failed. Check API keys and try again.",
+        timestamp: Date.now(),
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <div className="flex h-[calc(100vh-130px)] flex-col">
+      {/* Chat area */}
+      <div className="flex-1 overflow-auto">
+        {chatMessages.length === 0 ? (
+          /* ── Empty state: Research Lab greeting ──────────────── */
+          <div className="flex h-full flex-col items-center justify-center px-4">
+            {/* Glowing brain icon */}
+            <div className="relative mb-6">
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-accent-blue/10 shadow-[0_0_40px_rgba(0,209,255,0.12)]">
+                <BrainCircuit size={36} className="text-accent-blue" />
+              </div>
+              <div className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-accent-green/20">
+                <Sparkles size={12} className="text-accent-green" />
+              </div>
+            </div>
+
+            <h2 className="text-xl font-semibold text-text-primary tracking-tight">
+              Research Lab
+            </h2>
+            <p className="mt-2 max-w-lg text-center text-sm leading-relaxed text-text-muted">
+              AI-powered analysis grounded in live EIA production data.
+              Ask about regional comparisons, forecasts, and investment opportunities.
+            </p>
+
+            {/* Capabilities */}
+            <div className="mt-8 flex items-center gap-6 text-[11px] text-text-muted">
+              <div className="flex items-center gap-1.5">
+                <Database size={12} className="text-accent-blue" />
+                Data-grounded
+              </div>
+              <div className="h-3 w-px bg-border" />
+              <div className="flex items-center gap-1.5">
+                <Sparkles size={12} className="text-accent-green" />
+                Multi-model fallback
+              </div>
+              <div className="h-3 w-px bg-border" />
+              <div className="flex items-center gap-1.5">
+                <BrainCircuit size={12} className="text-accent-purple" />
+                Investment analysis
+              </div>
+            </div>
+
+            {/* Suggested prompts */}
+            <div className="mt-8 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+              {SUGGESTED_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt.text}
+                  onClick={() => sendMessage(prompt.text)}
+                  className="glass-card-sm glow-border group flex items-center gap-3 px-4 py-3 text-left transition-all"
+                >
+                  <div className="flex-1">
+                    <span className="text-[9px] font-semibold uppercase tracking-widest text-accent-blue">
+                      {prompt.category}
+                    </span>
+                    <p className="mt-0.5 text-xs text-text-secondary group-hover:text-text-primary transition-colors">
+                      {prompt.text}
+                    </p>
+                  </div>
+                  <ArrowRight
+                    size={14}
+                    className="text-text-muted opacity-0 transition-all group-hover:opacity-100 group-hover:text-accent-blue"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          /* ── Chat messages ──────────────────────────────────── */
+          <div className="space-y-4 p-4">
+            {chatMessages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${
+                  msg.role === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
+                <div
+                  className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm ${
+                    msg.role === "user"
+                      ? "bg-accent-blue/15 border border-accent-blue/20 text-text-primary"
+                      : "glass-card text-text-primary"
+                  }`}
+                >
+                  {msg.role === "assistant" && (
+                    <div className="mb-2 flex items-center gap-2">
+                      <BrainCircuit size={12} className="text-accent-blue" />
+                      {msg.isDataBacked && (
+                        <span className="flex items-center gap-1 text-[10px] font-semibold text-accent-green">
+                          <Database size={10} />
+                          Data-backed
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <p className="whitespace-pre-wrap leading-relaxed">
+                    {msg.content}
+                  </p>
+                  <p className="mt-2 text-[10px] text-text-muted">
+                    {new Date(msg.timestamp).toLocaleTimeString()}
+                  </p>
+                </div>
+              </div>
+            ))}
+
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="glass-card flex items-center gap-3 px-4 py-3 text-sm">
+                  <div className="flex gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-blue animate-bounce" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-blue animate-bounce [animation-delay:0.1s]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-blue animate-bounce [animation-delay:0.2s]" />
+                  </div>
+                  <span className="text-xs text-text-muted">
+                    Analyzing data...
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Input bar */}
+      <div className="border-t border-border bg-bg-surface/50 backdrop-blur-sm p-4">
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage(input);
+                }
+              }}
+              placeholder="Ask about production, forecasts, or investment opportunities..."
+              className="w-full rounded-xl border border-border bg-bg-card px-4 py-3 pr-12 text-sm text-text-primary placeholder-text-muted transition-all focus:border-accent-blue/30 focus:shadow-[0_0_12px_rgba(0,209,255,0.06)] focus:outline-none"
+            />
+          </div>
+          <button
+            onClick={() => sendMessage(input)}
+            disabled={isLoading || !input.trim()}
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-blue/15 text-accent-blue transition-all hover:bg-accent-blue/25 hover:shadow-[0_0_12px_rgba(0,209,255,0.15)] disabled:opacity-30 disabled:hover:bg-accent-blue/15 disabled:hover:shadow-none"
+          >
+            <Send size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

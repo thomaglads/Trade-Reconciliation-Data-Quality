@@ -1,0 +1,71 @@
+// ── Region & Geography ──────────────────────────────────────────────
+export interface Region {
+  id: string;
+  name: string;
+  states: string[];
+  center: [number, number]; // [lat, lng]
+}
+
+// ── EIA Data ────────────────────────────────────────────────────────
+export interface ProductionDataPoint {
+  date: string;       // "2023-01" monthly or "2023" annual
+  value: number;      // barrels (crude) or MCF (gas)
+  region: string;
+  product: "crude" | "natural-gas";
+}
+
+export interface EIAResponse {
+  response: {
+    total: number;
+    data: Array<{
+      period: string;
+      "area-name": string;
+      value: number;
+      "series-description"?: string;
+      units?: string;
+    }>;
+  };
+}
+
+// ── Forecasting ─────────────────────────────────────────────────────
+export interface RegressionResult {
+  slope: number;
+  intercept: number;
+  rSquared: number;
+  standardError: number;
+}
+
+export interface ForecastPoint {
+  year: number;
+  actual?: number;
+  forecast?: number;
+  upperBound?: number;
+  lowerBound?: number;
+}
+
+// ── KPIs ────────────────────────────────────────────────────────────
+export interface KPISet {
+  region: string;
+  year: number;
+  projectedProduction: number;
+  growthRate: number;          // percentage YoY
+  revenuePotential: number;    // USD
+  declineRate: number;         // percentage (negative = declining)
+}
+
+// ── AI / Chat ───────────────────────────────────────────────────────
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: number;
+  isDataBacked?: boolean;
+}
+
+// ── Store ───────────────────────────────────────────────────────────
+export type TabId =
+  | "production"
+  | "forecasting"
+  | "kpi"
+  | "geographic"
+  | "research";
