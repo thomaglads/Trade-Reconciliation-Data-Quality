@@ -28,7 +28,10 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# IDE
+# IDE / agent tooling
 .vscode/
 .idea/
 *.swp
+.claude/
+.vercel/
+*.tsbuildinfo
