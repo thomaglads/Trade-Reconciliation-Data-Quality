@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useEnergyStore } from "@/stores/useEnergyStore";
+
+// Module-level guard so multiple components mounting useEIAData in parallel
+// (and StrictMode's double-invoke in dev) don't fire duplicate fetches.
+// Reset on error so user can retry; never reset on success (data is cached in
+// the Zustand store).
+let fetchInFlight = false;
 
 export function useEIAData() {
   const productionData = useEnergyStore((s) => s.productionData);
@@ -12,49 +18,43 @@ export function useEIAData() {
   const dataError = useEnergyStore((s) => s.dataError);
   const setDataError = useEnergyStore((s) => s.setDataError);
 
-  // Prevent re-fetching after a failure — only try once
-  const hasFetched = useRef(false);
-
   useEffect(() => {
-    if (productionData.length > 0 || isLoadingData || hasFetched.current) return;
-    hasFetched.current = true;
+    if (productionData.length > 0 || fetchInFlight) return;
+    fetchInFlight = true;
 
-    let cancelled = false;
-
-    async function fetchData() {
+    (async () => {
       setIsLoadingData(true);
       setDataError(null);
       try {
         const res = await fetch("/api/market?product=crude");
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(
-            body.error || `API returned ${res.status}`
-          );
+          throw new Error(body.error || `API returned ${res.status}`);
         }
         const json = await res.json();
-
-        if (!cancelled && json.data) {
+        if (json.data) {
           setProductionData(json.data);
-          setDataLastUpdated(json.meta?.fetchedAt ?? new Date().toISOString());
+          setDataLastUpdated(
+            json.meta?.fetchedAt ?? new Date().toISOString()
+          );
         }
       } catch (err) {
         console.error("Failed to fetch EIA data:", err);
-        if (!cancelled) {
-          setDataError(
-            err instanceof Error ? err.message : "Unknown error fetching data"
-          );
-        }
+        setDataError(
+          err instanceof Error ? err.message : "Unknown error fetching data"
+        );
+        fetchInFlight = false;
       } finally {
-        if (!cancelled) setIsLoadingData(false);
+        setIsLoadingData(false);
       }
-    }
-
-    fetchData();
-    return () => {
-      cancelled = true;
-    };
-  }, [productionData.length, isLoadingData, setProductionData, setDataLastUpdated, setIsLoadingData, setDataError]);
+    })();
+  }, [
+    productionData.length,
+    setProductionData,
+    setDataLastUpdated,
+    setIsLoadingData,
+    setDataError,
+  ]);
 
   return { productionData, isLoadingData, dataError };
 }
