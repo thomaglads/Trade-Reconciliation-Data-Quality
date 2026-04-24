@@ -27,6 +27,7 @@ export async function GET(request: Request) {
           duoarea: [
             "SUS", "STX", "SNM", "SND", "SAK",
             "SCO", "SOK", "SCA", "SWY", "SLA", "SPA",
+            "SUT", "SMT", "SWV", "SKS", "SMS",
           ],
           product: ["EPC0"],
         },
@@ -42,6 +43,7 @@ export async function GET(request: Request) {
           duoarea: [
             "SUS", "STX", "SNM", "SND", "SAK",
             "SCO", "SOK", "SCA", "SWY", "SLA", "SPA",
+            "SUT", "SMT", "SWV", "SKS", "SMS",
           ],
           process: ["FGW"],
         },

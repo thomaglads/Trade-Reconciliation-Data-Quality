@@ -173,13 +173,16 @@ export default function ForecastingEngine() {
             <ReferenceLine
               x={selectedYear}
               stroke={CHART_COLORS.red}
-              strokeDasharray="4 3"
-              strokeWidth={1.5}
+              strokeDasharray="6 4"
+              strokeWidth={3}
+              ifOverflow="extendDomain"
               label={{
                 value: `${selectedYear}`,
-                fill: CHART_COLORS.red,
-                fontSize: 11,
+                fill: CHART_COLORS.amber,
+                fontSize: 13,
+                fontWeight: 700,
                 position: "top",
+                offset: 8,
               }}
             />
 

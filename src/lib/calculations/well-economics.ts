@@ -134,48 +134,57 @@ export function computeWellEconomics(
   };
 }
 
-// Newton-Raphson IRR on monthly cash flows, returning annualized %
+// Annual-basis IRR using mid-year cash-flow convention (standard O&G practice).
+// Aggregates monthly cash flows into yearly bins, places capex at t=0, and
+// operating cash flows at the year midpoint (t = y - 0.5). Returns % per year.
+// Rationale: annualizing a monthly IRR via (1+r_m)^12-1 produces inflated
+// "annual" IRRs (e.g. 470%) for front-loaded decline curves. Mid-year on
+// annual bins is the convention used by petroleum economics software.
 function computeIRR(points: MonthlyPoint[], dnc: number): number | null {
-  // Build cash flow array: t=0 is -dnc, t=1..N is (revenue - opCost)
-  // First month already includes capex in cashFlow; separate it out.
-  const cashflows: number[] = [];
-  cashflows.push(-dnc);
+  const years = Math.ceil(points.length / 12);
+  const annualOp: number[] = new Array(years).fill(0);
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
-    const cf = i === 0 ? p.cashFlow + dnc : p.cashFlow;
-    cashflows.push(cf);
+    const y = Math.floor(i / 12);
+    // Month-1 cashFlow already nets the capex; add it back so annualOp is
+    // operating cash flow only (capex is carried separately at t=0).
+    const op = i === 0 ? p.cashFlow + dnc : p.cashFlow;
+    annualOp[y] += op;
   }
 
   const npvAt = (r: number): number => {
-    let sum = 0;
-    for (let t = 0; t < cashflows.length; t++) {
-      sum += cashflows[t] / Math.pow(1 + r, t);
+    let s = -dnc;
+    for (let y = 0; y < annualOp.length; y++) {
+      s += annualOp[y] / Math.pow(1 + r, y + 0.5);
     }
-    return sum;
+    return s;
   };
   const dNpvAt = (r: number): number => {
-    let sum = 0;
-    for (let t = 1; t < cashflows.length; t++) {
-      sum += (-t * cashflows[t]) / Math.pow(1 + r, t + 1);
+    let s = 0;
+    for (let y = 0; y < annualOp.length; y++) {
+      s += (-(y + 0.5) * annualOp[y]) / Math.pow(1 + r, y + 1.5);
     }
-    return sum;
+    return s;
   };
 
-  let r = 0.01; // 1% monthly initial guess
-  for (let iter = 0; iter < 100; iter++) {
+  let r = 0.15; // 15% annual initial guess
+  for (let iter = 0; iter < 200; iter++) {
     const f = npvAt(r);
     const df = dNpvAt(r);
     if (Math.abs(df) < 1e-12) break;
-    const rNext = r - f / df;
+    // Damp the step to avoid overshooting into non-finite territory for
+    // aggressive initial-year cash flows.
+    let step = f / df;
+    if (step > 0.5) step = 0.5;
+    if (step < -0.5) step = -0.5;
+    const rNext = r - step;
     if (!Number.isFinite(rNext)) break;
-    if (Math.abs(rNext - r) < 1e-8) {
-      r = rNext;
-      const annualized = (Math.pow(1 + r, 12) - 1) * 100;
-      if (!Number.isFinite(annualized)) return null;
-      return annualized;
+    if (Math.abs(rNext - r) < 1e-9) {
+      if (!Number.isFinite(rNext)) return null;
+      return rNext * 100;
     }
     r = rNext;
-    if (r <= -0.999) r = -0.9;
+    if (r <= -0.99) r = -0.9;
   }
   return null;
 }
@@ -188,11 +197,21 @@ export interface RegionalDefaults {
 }
 
 export const REGIONAL_DEFAULTS: Record<string, RegionalDefaults> = {
-  Texas:          { initialProduction: 800, declineRate: 7,  dncCost: 9.0, loe: 10 },
-  "North Dakota": { initialProduction: 600, declineRate: 9,  dncCost: 8.0, loe: 14 },
-  "New Mexico":   { initialProduction: 700, declineRate: 8,  dncCost: 8.5, loe: 11 },
-  Colorado:       { initialProduction: 500, declineRate: 10, dncCost: 7.0, loe: 13 },
-  Alaska:         { initialProduction: 400, declineRate: 5,  dncCost: 12.0, loe: 18 },
+  Texas:           { initialProduction: 800, declineRate: 7,  dncCost: 9.0,  loe: 10 },
+  "North Dakota":  { initialProduction: 600, declineRate: 9,  dncCost: 8.0,  loe: 14 },
+  "New Mexico":    { initialProduction: 700, declineRate: 8,  dncCost: 8.5,  loe: 11 },
+  Colorado:        { initialProduction: 500, declineRate: 10, dncCost: 7.0,  loe: 13 },
+  Alaska:          { initialProduction: 400, declineRate: 5,  dncCost: 12.0, loe: 18 },
+  Oklahoma:        { initialProduction: 450, declineRate: 9,  dncCost: 7.5,  loe: 12 },
+  California:      { initialProduction: 200, declineRate: 4,  dncCost: 6.0,  loe: 22 },
+  Wyoming:         { initialProduction: 350, declineRate: 8,  dncCost: 7.0,  loe: 14 },
+  Louisiana:       { initialProduction: 300, declineRate: 10, dncCost: 8.5,  loe: 16 },
+  Pennsylvania:    { initialProduction: 150, declineRate: 12, dncCost: 9.5,  loe: 10 },
+  Utah:            { initialProduction: 300, declineRate: 8,  dncCost: 7.0,  loe: 15 },
+  Montana:         { initialProduction: 250, declineRate: 7,  dncCost: 6.5,  loe: 16 },
+  "West Virginia": { initialProduction: 120, declineRate: 11, dncCost: 8.0,  loe: 11 },
+  Kansas:          { initialProduction: 150, declineRate: 6,  dncCost: 4.5,  loe: 18 },
+  Mississippi:     { initialProduction: 200, declineRate: 7,  dncCost: 5.5,  loe: 17 },
 };
 
 export const DEFAULT_REGIONAL: RegionalDefaults = {

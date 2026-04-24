@@ -67,6 +67,36 @@ export const REGIONS: Region[] = [
     states: ["PA"],
     center: [41.0, -77.5],
   },
+  {
+    id: "UT",
+    name: "Utah",
+    states: ["UT"],
+    center: [39.5, -111.5],
+  },
+  {
+    id: "MT",
+    name: "Montana",
+    states: ["MT"],
+    center: [47.0, -109.5],
+  },
+  {
+    id: "WV",
+    name: "West Virginia",
+    states: ["WV"],
+    center: [38.8, -80.5],
+  },
+  {
+    id: "KS",
+    name: "Kansas",
+    states: ["KS"],
+    center: [38.5, -98.0],
+  },
+  {
+    id: "MS",
+    name: "Mississippi",
+    states: ["MS"],
+    center: [32.75, -89.75],
+  },
 ];
 
 // Canonical state palette — matches lib/charts/theme.ts STATE_COLORS.
@@ -82,4 +112,9 @@ export const REGION_COLORS: Record<string, string> = {
   Wyoming: "#14b8a6",
   Louisiana: "#6366f1",
   Pennsylvania: "#a3e635",
+  Utah: "#eab308",
+  Montana: "#a855f7",
+  "West Virginia": "#f43f5e",
+  Kansas: "#0ea5e9",
+  Mississippi: "#84cc16",
 };

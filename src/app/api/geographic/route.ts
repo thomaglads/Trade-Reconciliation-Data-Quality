@@ -26,6 +26,7 @@ export async function GET(request: Request) {
       duoarea: [
         "STX", "SNM", "SND", "SAK",
         "SCO", "SOK", "SCA", "SWY", "SLA", "SPA",
+        "SUT", "SMT", "SWV", "SKS", "SMS",
       ],
     };
     if (product === "crude") facets.product = ["EPC0"];

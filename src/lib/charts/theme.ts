@@ -32,6 +32,11 @@ export const STATE_COLORS: Record<string, string> = {
   Wyoming: "#14b8a6",
   Louisiana: "#6366f1",
   Pennsylvania: "#a3e635",
+  Utah: "#eab308",
+  Montana: "#a855f7",
+  "West Virginia": "#f43f5e",
+  Kansas: "#0ea5e9",
+  Mississippi: "#84cc16",
   "U.S.": CHART_COLORS.amber,
 };
 

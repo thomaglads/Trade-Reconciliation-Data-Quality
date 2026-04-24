@@ -31,6 +31,7 @@ import {
   stateColor,
 } from "@/lib/charts/theme";
 import { DataLoading, DataError } from "@/components/shared/LoadingSpinner";
+import DataVerification from "./DataVerification";
 
 const KPI_REGIONS = [
   "Texas",
@@ -39,6 +40,15 @@ const KPI_REGIONS = [
   "Alaska",
   "Colorado",
   "Oklahoma",
+  "California",
+  "Wyoming",
+  "Louisiana",
+  "Pennsylvania",
+  "Utah",
+  "Montana",
+  "West Virginia",
+  "Kansas",
+  "Mississippi",
 ];
 
 export default function KPIDashboard() {
@@ -158,6 +168,9 @@ export default function KPIDashboard() {
           </BarChart>
         </ResponsiveContainer>
       </div>
+
+      {/* Data Verification Panel */}
+      <DataVerification regions={activeRegions} />
 
       {/* Comparison Table */}
       <div className="glass-card p-5">
