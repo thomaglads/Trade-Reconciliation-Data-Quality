@@ -68,4 +68,5 @@ export type TabId =
   | "forecasting"
   | "kpi"
   | "geographic"
-  | "research";
+  | "research"
+  | "economics";

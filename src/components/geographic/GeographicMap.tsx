@@ -92,6 +92,12 @@ export default function GeographicMap() {
               View Forecast →
             </button>
             <button
+              onClick={() => setActiveTab("economics")}
+              className="rounded-md bg-accent-amber/15 px-3 py-1 text-[11px] font-semibold text-accent-amber hover:bg-accent-amber/25"
+            >
+              Well Economics →
+            </button>
+            <button
               onClick={() => setSelectedRegion(null)}
               className="rounded-md border border-border px-2 py-1 text-text-muted hover:text-text-primary"
             >

@@ -12,12 +12,14 @@ import {
   Zap,
   ChevronDown,
   Calendar,
+  Calculator,
 } from "lucide-react";
 import ProductionOverview from "@/components/production/ProductionOverview";
 import ForecastingEngine from "@/components/forecasting/ForecastingEngine";
 import KPIDashboard from "@/components/kpi/KPIDashboard";
 import GeographicMap from "@/components/geographic/GeographicMap";
 import AIResearchAssistant from "@/components/research/AIResearchAssistant";
+import WellEconomics from "@/components/economics/WellEconomics";
 
 const NAV_ITEMS: {
   id: TabId;
@@ -27,6 +29,7 @@ const NAV_ITEMS: {
   { id: "production", label: "Production", icon: BarChart3 },
   { id: "kpi", label: "KPI Dashboard", icon: Target },
   { id: "geographic", label: "Map View", icon: Globe2 },
+  { id: "economics", label: "Well Economics", icon: Calculator },
   { id: "research", label: "AI Research", icon: BrainCircuit },
   { id: "forecasting", label: "Data Explorer", icon: Database },
 ];
@@ -44,6 +47,8 @@ function TabContent() {
       return <GeographicMap />;
     case "research":
       return <AIResearchAssistant />;
+    case "economics":
+      return <WellEconomics />;
   }
 }
 
