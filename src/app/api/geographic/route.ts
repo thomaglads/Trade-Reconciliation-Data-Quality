@@ -21,21 +21,22 @@ export async function GET(request: Request) {
       product === "crude"
         ? "petroleum/crd/crpdn/data/"
         : "natural-gas/prod/sum/data/";
-    const productFacet =
-      product === "crude" ? { product: ["EPC0"] } : { process: ["FGW"] };
+
+    const facets: Record<string, string[]> = {
+      duoarea: [
+        "STX", "SNM", "SND", "SAK",
+        "SCO", "SOK", "SCA", "SWY", "SLA", "SPA",
+      ],
+    };
+    if (product === "crude") facets.product = ["EPC0"];
+    else facets.process = ["FGW"];
 
     const raw = await fetchEIAData(
       route,
       {
         frequency: "annual",
         data: ["value"],
-        facets: {
-          duoarea: [
-            "STX", "SNM", "SND", "SAK",
-            "SCO", "SOK", "SCA", "SWY", "SLA", "SPA",
-          ],
-          ...productFacet,
-        },
+        facets,
         start: "2000",
         sort: [{ column: "period", direction: "asc" }],
         length: 5000,
