@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Line,
   XAxis,
@@ -23,12 +23,17 @@ export default function ForecastingEngine() {
   const { isLoadingData, dataError } = useEIAData();
   const productionData = useEnergyStore((s) => s.productionData);
   const selectedYear = useEnergyStore((s) => s.selectedYear);
+  const selectedRegion = useEnergyStore((s) => s.selectedRegion);
   const [forecastRegion, setForecastRegion] = useState("Texas");
 
   const regions = useMemo(
     () => getUniqueRegions(productionData),
     [productionData]
   );
+
+  useEffect(() => {
+    if (selectedRegion) setForecastRegion(selectedRegion);
+  }, [selectedRegion]);
 
   const { points, regression } = useForecast(forecastRegion);
 

@@ -20,6 +20,8 @@ interface EnergyState {
   selectedRegions: string[];
   toggleRegion: (region: string) => void;
   setSelectedRegions: (regions: string[]) => void;
+  selectedRegion: string | null;
+  setSelectedRegion: (region: string | null) => void;
 
   // EIA data cache
   productionData: ProductionDataPoint[];
@@ -62,6 +64,8 @@ export const useEnergyStore = create<EnergyState>((set) => ({
       };
     }),
   setSelectedRegions: (regions) => set({ selectedRegions: regions }),
+  selectedRegion: null,
+  setSelectedRegion: (region) => set({ selectedRegion: region }),
 
   productionData: [],
   setProductionData: (data) => set({ productionData: data }),

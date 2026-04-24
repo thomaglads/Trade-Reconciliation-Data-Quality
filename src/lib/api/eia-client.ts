@@ -46,6 +46,31 @@ export async function fetchEIAData(
   return res.json();
 }
 
+// EIA returns area-names like "TEXAS" or "USA-NM"; consumers expect display
+// names like "Texas" / "New Mexico". This map normalizes both forms.
+export const EIA_AREA_TO_REGION: Record<string, string> = {
+  TEXAS: "Texas",
+  "USA-TX": "Texas",
+  "USA-NM": "New Mexico",
+  "USA-ND": "North Dakota",
+  "USA-AK": "Alaska",
+  COLORADO: "Colorado",
+  "USA-CO": "Colorado",
+  "USA-OK": "Oklahoma",
+  CALIFORNIA: "California",
+  "USA-CA": "California",
+  "USA-WY": "Wyoming",
+  "USA-LA": "Louisiana",
+  "USA-PA": "Pennsylvania",
+  "U.S.": "U.S.",
+  USA: "U.S.",
+};
+
+function normalizeRegionName(raw: string): string {
+  if (!raw) return "Unknown";
+  return EIA_AREA_TO_REGION[raw] ?? raw;
+}
+
 export function normalizeProductionData(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   raw: any,
@@ -61,7 +86,7 @@ export function normalizeProductionData(
     .map((d: any) => ({
       date: d.period,
       value: Number(d.value),
-      region: d["area-name"] ?? d.areaName ?? "Unknown",
+      region: normalizeRegionName(d["area-name"] ?? d.areaName ?? ""),
       product,
     }));
 }

@@ -41,7 +41,10 @@ function formatNum(n: number, decimals = 1): string {
 export default function KPIDashboard() {
   const { isLoadingData, dataError } = useEIAData();
   const selectedYear = useEnergyStore((s) => s.selectedYear);
-  const kpis = useKPIs(KPI_REGIONS);
+  const selectedRegion = useEnergyStore((s) => s.selectedRegion);
+  const setSelectedRegion = useEnergyStore((s) => s.setSelectedRegion);
+  const activeRegions = selectedRegion ? [selectedRegion] : KPI_REGIONS;
+  const kpis = useKPIs(activeRegions);
 
   const totals = useMemo(() => {
     if (kpis.length === 0) return null;
@@ -59,6 +62,23 @@ export default function KPIDashboard() {
 
   return (
     <div className="space-y-6">
+      {selectedRegion && (
+        <div className="flex items-center gap-3 rounded-lg border border-accent-blue/30 bg-accent-blue/5 px-4 py-2.5">
+          <span className="text-sm text-text-secondary">
+            Filtered to{" "}
+            <span className="font-semibold text-accent-blue">{selectedRegion}</span>
+            <span className="ml-2 text-[11px] text-text-muted">
+              (set from Map View)
+            </span>
+          </span>
+          <button
+            onClick={() => setSelectedRegion(null)}
+            className="ml-auto rounded-md border border-border px-2.5 py-1 text-[11px] text-text-muted hover:text-text-primary"
+          >
+            Clear filter
+          </button>
+        </div>
+      )}
       {/* KPI Cards */}
       {totals && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -67,7 +87,7 @@ export default function KPIDashboard() {
             label="Projected Production"
             value={formatNum(totals.totalProd)}
             unit="bbl"
-            subtitle={`${KPI_REGIONS.length} regions tracked`}
+            subtitle={`${activeRegions.length} region${activeRegions.length === 1 ? "" : "s"} tracked`}
             accent="blue"
           />
           <GlassKPICard
