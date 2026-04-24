@@ -4,6 +4,12 @@ import { useState } from "react";
 import { BrainCircuit, Send, Sparkles, Database, ArrowRight } from "lucide-react";
 import { useEnergyStore } from "@/stores/useEnergyStore";
 import { useEIAData } from "@/hooks/useEIAData";
+import { useKPIs } from "@/hooks/useKPIs";
+
+const CONTEXT_REGIONS = [
+  "Texas", "New Mexico", "North Dakota", "Alaska", "Colorado",
+  "Oklahoma", "California", "Wyoming", "Louisiana", "Pennsylvania",
+];
 
 const SUGGESTED_PROMPTS = [
   {
@@ -32,6 +38,11 @@ export default function AIResearchAssistant() {
   useEIAData();
   const chatMessages = useEnergyStore((s) => s.chatMessages);
   const addChatMessage = useEnergyStore((s) => s.addChatMessage);
+  const productionData = useEnergyStore((s) => s.productionData);
+  const selectedYear = useEnergyStore((s) => s.selectedYear);
+  const selectedRegion = useEnergyStore((s) => s.selectedRegion);
+  const dataLastUpdated = useEnergyStore((s) => s.dataLastUpdated);
+  const kpis = useKPIs(CONTEXT_REGIONS);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -49,10 +60,33 @@ export default function AIResearchAssistant() {
     setIsLoading(true);
 
     try {
+      const productionSummary = CONTEXT_REGIONS.map((r) => {
+        const latest = productionData
+          .filter((p) => p.region === r)
+          .reduce<{ year: number; value: number } | null>((acc, p) => {
+            const y = parseInt(p.date.substring(0, 4), 10);
+            if (!acc || y > acc.year) return { year: y, value: p.value };
+            if (y === acc.year) return { year: y, value: acc.value + p.value };
+            return acc;
+          }, null);
+        return latest
+          ? { region: r, latestYear: latest.year, latestValue: latest.value }
+          : { region: r, latestYear: null, latestValue: 0 };
+      });
+
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text.trim() }),
+        body: JSON.stringify({
+          message: text.trim(),
+          context: {
+            selectedYear,
+            selectedRegion,
+            dataLastUpdated,
+            kpis,
+            productionSummary,
+          },
+        }),
       });
       const data = await res.json();
       addChatMessage({

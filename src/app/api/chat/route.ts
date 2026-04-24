@@ -4,13 +4,66 @@ import { callAI } from "@/lib/ai/fallback-chain";
 const SYSTEM_PROMPT = `You are an Energy Intelligence AI Assistant specializing in U.S. oil and gas production analysis. You help business development analysts evaluate regional production opportunities, understand forecasts, and identify high-potential investment areas.
 
 Guidelines:
-- Ground your answers in production data when available
-- Clearly distinguish between data-backed claims and your own analysis/inference
-- When comparing regions, reference specific production figures and growth rates
-- Be concise but thorough — analysts need actionable insights
-- If you don't have specific data, say so rather than making up numbers
-- Format responses with clear headers and bullet points for readability
-- Always consider both growth potential and decline risks in your analysis`;
+- Ground every numerical claim in the LIVE DATA block below. Cite the specific region, year, and figure.
+- Mark inferences with "Inference:" when you go beyond the provided numbers.
+- When the user has a region filter active, prioritize analysis of that region.
+- Reference projected production, growth rate, revenue potential, and decline rate from the KPIs when relevant.
+- Be concise and decision-oriented. Use short bullet points.
+- If the data block is empty or missing a value, say so explicitly rather than inventing a number.`;
+
+interface KPI {
+  region: string;
+  projectedProduction: number;
+  growthRate: number;
+  revenuePotential: number;
+  declineRate: number;
+}
+
+interface ProductionSummary {
+  region: string;
+  latestYear: number | null;
+  latestValue: number;
+}
+
+interface ChatContext {
+  selectedYear?: number;
+  selectedRegion?: string | null;
+  dataLastUpdated?: string | null;
+  kpis?: KPI[];
+  productionSummary?: ProductionSummary[];
+}
+
+function formatContext(ctx: ChatContext): string {
+  const lines: string[] = [];
+  lines.push("=== LIVE DATA (EIA, current session) ===");
+  if (ctx.dataLastUpdated) lines.push(`Data fetched: ${ctx.dataLastUpdated}`);
+  if (ctx.selectedYear) lines.push(`Forecast horizon year: ${ctx.selectedYear}`);
+  lines.push(
+    `Active region filter: ${ctx.selectedRegion ?? "none (all regions)"}`
+  );
+
+  if (ctx.productionSummary?.length) {
+    lines.push("\nLatest annual production by region (barrels):");
+    for (const p of ctx.productionSummary) {
+      lines.push(
+        `  - ${p.region}: ${p.latestValue.toLocaleString()} bbl (${p.latestYear ?? "n/a"})`
+      );
+    }
+  }
+
+  if (ctx.kpis?.length) {
+    lines.push(
+      `\nProjected KPIs for year ${ctx.selectedYear ?? "selected"} (linear-regression forecast):`
+    );
+    for (const k of ctx.kpis) {
+      lines.push(
+        `  - ${k.region}: projected=${Math.round(k.projectedProduction).toLocaleString()} bbl, growth=${k.growthRate}%, revenue=$${Math.round(k.revenuePotential).toLocaleString()}, decline=${k.declineRate}%`
+      );
+    }
+  }
+  lines.push("=== END LIVE DATA ===");
+  return lines.join("\n");
+}
 
 export async function POST(request: Request) {
   try {
@@ -23,18 +76,21 @@ export async function POST(request: Request) {
       );
     }
 
-    // Build enhanced prompt with data context if available
-    let enhancedPrompt = message;
-    if (context) {
-      enhancedPrompt = `Context from live EIA data:\n${context}\n\nUser question: ${message}`;
-    }
+    const hasContext =
+      context &&
+      ((context.kpis && context.kpis.length > 0) ||
+        (context.productionSummary && context.productionSummary.length > 0));
 
-    const { response, provider } = await callAI(enhancedPrompt, SYSTEM_PROMPT);
+    const systemPrompt = hasContext
+      ? `${SYSTEM_PROMPT}\n\n${formatContext(context as ChatContext)}`
+      : SYSTEM_PROMPT;
+
+    const { response, provider } = await callAI(message, systemPrompt);
 
     return NextResponse.json({
       response,
       provider,
-      isDataBacked: !!context,
+      isDataBacked: hasContext,
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
