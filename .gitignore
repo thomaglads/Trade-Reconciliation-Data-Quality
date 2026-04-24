@@ -10,6 +10,9 @@ __pycache__/
 .env
 .env.local
 .env.*.local
+keys.txt
+src/keys.txt
+src/.env.local
 
 # Build outputs
 dist/
