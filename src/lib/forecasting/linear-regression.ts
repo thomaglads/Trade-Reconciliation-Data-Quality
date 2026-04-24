@@ -54,16 +54,24 @@ export function generateForecast(
 
   const result: ForecastPoint[] = [];
 
-  // All historical years (actuals)
+  // All historical years (actuals) up to and including selectedYear
   for (const [year, value] of historicalPoints) {
     if (year <= selectedYear) {
       result.push({ year, actual: value });
     }
   }
 
-  // Forecast years (beyond selected year)
-  for (let year = selectedYear + 1; year <= forecastEndYear; year++) {
-    const yearsOut = year - selectedYear;
+  // Forecast every year *after the last actual* through forecastEndYear.
+  // If selectedYear is beyond the last actual year (e.g. EIA data ends 2025
+  // but user selected 2026), the loop still produces a point for selectedYear,
+  // which is what computeKPIs needs.
+  const lastActualYear =
+    trainingData.length > 0
+      ? trainingData[trainingData.length - 1][0]
+      : selectedYear - 1;
+
+  for (let year = lastActualYear + 1; year <= forecastEndYear; year++) {
+    const yearsOut = year - lastActualYear;
     const predicted = Math.max(0, line(year));
     const band = regression.standardError * Math.sqrt(1 + yearsOut * 0.3);
 
@@ -75,13 +83,10 @@ export function generateForecast(
     });
   }
 
-  // Add the bridge point — last actual year also gets a forecast value
-  // so the line connects smoothly
+  // Bridge: last actual year also gets forecast=actual so the chart connects
   if (trainingData.length > 0) {
-    const lastActual = result.find((p) => p.year === selectedYear);
-    if (lastActual) {
-      lastActual.forecast = lastActual.actual;
-    }
+    const last = result.find((p) => p.year === lastActualYear);
+    if (last && last.actual != null) last.forecast = last.actual;
   }
 
   return { points: result, regression };
