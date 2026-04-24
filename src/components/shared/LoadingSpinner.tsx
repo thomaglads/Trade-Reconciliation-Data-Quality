@@ -6,7 +6,7 @@ export function DataLoading({ message }: { message: string }) {
   return (
     <div className="flex h-96 items-center justify-center">
       <div className="flex items-center gap-3 text-text-muted">
-        <Activity size={20} className="animate-pulse text-accent-blue" />
+        <Activity size={20} className="animate-pulse text-accent-amber" />
         <span className="text-sm">{message}</span>
       </div>
     </div>
@@ -40,10 +40,10 @@ export function DataError({
             <ol className="mt-1.5 space-y-1 text-[11px] text-text-muted">
               <li>
                 1. Get a free API key at{" "}
-                <span className="text-accent-blue">eia.gov/opendata</span>
+                <span className="text-accent-amber">eia.gov/opendata</span>
               </li>
               <li>
-                2. Add it to <code className="text-accent-blue">src/.env.local</code>:
+                2. Add it to <code className="text-accent-amber">src/.env.local</code>:
               </li>
               <li className="ml-4">
                 <code className="text-accent-green font-mono text-[10px]">
@@ -57,7 +57,7 @@ export function DataError({
         {onRetry && (
           <button
             onClick={onRetry}
-            className="mt-4 flex items-center gap-2 mx-auto rounded-lg border border-accent-blue/30 bg-accent-blue/10 px-4 py-2 text-xs font-semibold text-accent-blue transition-all hover:bg-accent-blue/20"
+            className="mt-4 flex items-center gap-2 mx-auto rounded-lg border border-accent-blue/30 bg-accent-blue/10 px-4 py-2 text-xs font-semibold text-accent-amber transition-all hover:bg-accent-blue/20"
           >
             <RefreshCw size={12} />
             Retry

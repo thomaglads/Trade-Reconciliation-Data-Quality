@@ -73,21 +73,21 @@ export default function GeographicMap() {
   return (
     <div className="space-y-6">
       {selectedRegion && (
-        <div className="flex items-center gap-3 rounded-lg border border-accent-blue/30 bg-accent-blue/5 px-4 py-2.5">
-          <MapPin size={14} className="text-accent-blue" />
+        <div className="flex items-center gap-3 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-4 py-2.5">
+          <MapPin size={14} className="text-accent-amber" />
           <span className="text-sm text-text-secondary">
             Filter active:
-            <span className="ml-2 font-semibold text-accent-blue">
+            <span className="ml-2 font-semibold text-accent-amber">
               {selectedRegion}
             </span>
           </span>
-          <span className="text-[11px] text-text-muted">
+          <span className="text-[11px] text-text-secondary">
             (Forecasting & KPI tabs are filtered to this region)
           </span>
           <div className="ml-auto flex gap-2">
             <button
               onClick={() => setActiveTab("forecasting")}
-              className="rounded-md bg-accent-blue/15 px-3 py-1 text-[11px] font-semibold text-accent-blue hover:bg-accent-blue/25"
+              className="rounded-md bg-accent-amber/15 px-3 py-1 text-[11px] font-semibold text-accent-amber hover:bg-accent-amber/25"
             >
               View Forecast →
             </button>
@@ -110,11 +110,9 @@ export default function GeographicMap() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 glass-card p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-text-muted">
-              U.S. Production Regions
-            </h3>
-            <div className="flex items-center gap-2 text-[10px] text-text-muted">
-              <MapPin size={10} className="text-accent-blue" />
+            <h3 className="chart-title">U.S. Production Regions</h3>
+            <div className="flex items-center gap-2 text-[10px] text-text-secondary">
+              <MapPin size={10} className="text-accent-amber" />
               {states.length} states · marker size = production volume
             </div>
           </div>
@@ -132,15 +130,13 @@ export default function GeographicMap() {
               />
             )}
           </div>
-          <p className="mt-3 text-center text-[10px] text-text-muted">
+          <p className="mt-3 text-center text-[10px] text-text-secondary">
             Click a marker to filter Forecasting & KPI tabs to that region
           </p>
         </div>
 
         <div className="glass-card p-5">
-          <h3 className="mb-5 text-xs font-semibold uppercase tracking-widest text-text-muted">
-            Rankings ({selectedYear})
-          </h3>
+          <h3 className="chart-title mb-5">Rankings ({selectedYear})</h3>
           <div className="space-y-2">
             {sorted.map((k, i) => {
               const isActive = selectedRegion === k.region;
@@ -150,18 +146,18 @@ export default function GeographicMap() {
                   onClick={() => handleSelect(k.region)}
                   className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-left transition-all ${
                     isActive
-                      ? "border-accent-blue/50 bg-accent-blue/10"
-                      : "border-border bg-bg-deep hover:border-border-glow"
+                      ? "border-accent-amber/50 bg-accent-amber/10"
+                      : "border-border bg-bg-deep hover:border-accent-amber/30"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-[10px] font-bold text-text-muted w-4">
+                    <span className="font-mono text-[10px] font-bold text-text-secondary w-4">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{
-                        backgroundColor: REGION_COLORS[k.region] ?? "#00D1FF",
+                        backgroundColor: REGION_COLORS[k.region] ?? "#f59e0b",
                       }}
                     />
                     <span className="text-sm text-text-primary">{k.region}</span>

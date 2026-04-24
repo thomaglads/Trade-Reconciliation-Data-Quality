@@ -14,7 +14,15 @@ import {
 import { TrendingUp, TrendingDown, Crown, Activity } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useEnergyStore } from "@/stores/useEnergyStore";
-import { REGION_COLORS } from "@/lib/geo/regions";
+import { stateColor, formatKMB } from "@/lib/charts/theme";
+import {
+  AXIS_PROPS,
+  GRID_PROPS,
+  TOOLTIP_CONTENT_STYLE,
+  TOOLTIP_LABEL_STYLE,
+  TOOLTIP_ITEM_STYLE,
+  LEGEND_PROPS,
+} from "@/lib/charts/theme";
 import { DataLoading, DataError } from "@/components/shared/LoadingSpinner";
 
 const TOP_REGIONS = [
@@ -86,88 +94,75 @@ export default function ProductionOverview() {
       {/* Summary Cards */}
       {summaryStats && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="glass-card glow-border p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-text-muted">
-                Total Production
-              </p>
-              <Activity size={14} className="text-accent-blue" />
-            </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-text-primary">
-              {(summaryStats.total / 1000).toFixed(0)}
-              <span className="ml-1 text-sm font-normal text-text-muted">K bbl</span>
-            </p>
-            <p className="mt-1 text-[11px] text-text-muted">
-              Year {summaryStats.latestYear}
-            </p>
-          </div>
-
-          <div className="glass-card glow-border p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-text-muted">
-                Top Producer
-              </p>
-              <Crown size={14} className="text-accent-amber" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-text-primary">
-              {summaryStats.topRegion}
-            </p>
-            <p className="mt-1 font-mono text-[11px] text-accent-blue">
-              {(summaryStats.topVal / 1000).toFixed(0)}K bbl
-            </p>
-          </div>
-
-          <div className="glass-card glow-border p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-text-muted">
-                YoY Change
-              </p>
-              {typeof summaryStats.yoyChange === "string" &&
+          <KpiCard
+            icon={<Activity size={14} />}
+            label="Total Production"
+            value={`${formatKMB(summaryStats.total, 1)}`}
+            unit="bbl"
+            subtitle={`Year ${summaryStats.latestYear}`}
+            tone="amber"
+          />
+          <KpiCard
+            icon={<Crown size={14} />}
+            label="Top Producer"
+            value={summaryStats.topRegion}
+            unit={`${formatKMB(summaryStats.topVal)} bbl`}
+            subtitle="Leading state"
+            tone="amber"
+            valueIsText
+          />
+          <KpiCard
+            icon={
+              typeof summaryStats.yoyChange === "string" &&
               summaryStats.yoyChange.startsWith("-") ? (
-                <TrendingDown size={14} className="text-accent-red" />
+                <TrendingDown size={14} />
               ) : (
-                <TrendingUp size={14} className="text-accent-green" />
-              )}
-            </div>
-            <p
-              className={`mt-2 font-mono text-2xl font-bold ${
-                typeof summaryStats.yoyChange === "string" &&
-                summaryStats.yoyChange.startsWith("-")
-                  ? "text-accent-red"
-                  : "text-accent-green"
-              }`}
-            >
-              {summaryStats.yoyChange}%
-            </p>
-            <p className="mt-1 text-[11px] text-text-muted">year-over-year</p>
-          </div>
+                <TrendingUp size={14} />
+              )
+            }
+            label="YoY Change"
+            value={`${summaryStats.yoyChange}%`}
+            unit="year-over-year"
+            subtitle="vs. prior period"
+            tone={
+              typeof summaryStats.yoyChange === "string" &&
+              summaryStats.yoyChange.startsWith("-")
+                ? "red"
+                : "green"
+            }
+          />
         </div>
       )}
 
       {/* Region filter + provenance */}
       <div className="flex items-center justify-between">
         <div className="flex flex-wrap gap-2">
-          {TOP_REGIONS.map((region) => (
-            <button
-              key={region}
-              onClick={() => toggleRegion(region)}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-all ${
-                activeRegions.includes(region)
-                  ? "border-accent-blue/30 bg-accent-blue/10 text-accent-blue"
-                  : "border-border bg-bg-card text-text-muted hover:border-border-glow hover:text-text-secondary"
-              }`}
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: REGION_COLORS[region] ?? "#666" }}
-              />
-              {region}
-            </button>
-          ))}
+          {TOP_REGIONS.map((region) => {
+            const color = stateColor(region);
+            const active = activeRegions.includes(region);
+            return (
+              <button
+                key={region}
+                onClick={() => toggleRegion(region)}
+                style={active ? { borderColor: color, color } : undefined}
+                className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all ${
+                  active
+                    ? "bg-bg-card"
+                    : "border-border bg-bg-card text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: color }}
+                />
+                {region}
+              </button>
+            );
+          })}
         </div>
 
         {dataLastUpdated && (
-          <div className="flex items-center gap-2 text-[10px] text-text-muted">
+          <div className="flex items-center gap-2 text-[10px] text-text-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-accent-green animate-subtle-glow" />
             EIA Open Data &middot;{" "}
             {new Date(dataLastUpdated).toLocaleDateString()}
@@ -177,11 +172,11 @@ export default function ProductionOverview() {
 
       {/* Area Chart */}
       <div className="glass-card p-5">
-        <h2 className="mb-5 text-xs font-semibold uppercase tracking-widest text-text-muted">
+        <h2 className="chart-title mb-5">
           Annual Crude Oil Production by State
         </h2>
-        <ResponsiveContainer width="100%" height={420}>
-          <AreaChart data={chartData}>
+        <ResponsiveContainer width="100%" height={440}>
+          <AreaChart data={chartData} margin={{ top: 10, right: 20, bottom: 12, left: 0 }}>
             <defs>
               {activeRegions.map((region) => (
                 <linearGradient
@@ -192,62 +187,97 @@ export default function ProductionOverview() {
                   x2="0"
                   y2="1"
                 >
-                  <stop
-                    offset="0%"
-                    stopColor={REGION_COLORS[region] ?? "#666"}
-                    stopOpacity={0.35}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor={REGION_COLORS[region] ?? "#666"}
-                    stopOpacity={0.02}
-                  />
+                  <stop offset="0%" stopColor={stateColor(region)} stopOpacity={0.2} />
+                  <stop offset="100%" stopColor={stateColor(region)} stopOpacity={0.01} />
                 </linearGradient>
               ))}
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-            <XAxis
-              dataKey="year"
-              tick={{ fill: "#4a5568", fontSize: 11 }}
-              stroke="rgba(255,255,255,0.04)"
-              tickLine={false}
-            />
+            <CartesianGrid {...GRID_PROPS} />
+            <XAxis dataKey="year" {...AXIS_PROPS} />
             <YAxis
-              tick={{ fill: "#4a5568", fontSize: 11 }}
-              stroke="rgba(255,255,255,0.04)"
-              tickLine={false}
-              tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}K`}
+              {...AXIS_PROPS}
+              tickFormatter={(v: number) => formatKMB(v, 0)}
+              width={60}
             />
             <Tooltip
-              contentStyle={{
-                backgroundColor: "#151921",
-                border: "1px solid rgba(255,255,255,0.06)",
-                borderRadius: 10,
-                color: "#e8ecf4",
-                fontSize: 12,
-                boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
-              }}
-              formatter={(value) => [
-                `${(Number(value) / 1000).toFixed(1)}K bbl`,
+              contentStyle={TOOLTIP_CONTENT_STYLE}
+              labelStyle={TOOLTIP_LABEL_STYLE}
+              itemStyle={TOOLTIP_ITEM_STYLE}
+              formatter={(value, name) => [
+                `${formatKMB(Number(value), 1)} bbl`,
+                String(name),
               ]}
             />
-            <Legend
-              wrapperStyle={{ fontSize: 11, color: "#8892a4" }}
-            />
+            <Legend {...LEGEND_PROPS} />
             {activeRegions.map((region) => (
               <Area
                 key={region}
                 type="monotone"
                 dataKey={region}
                 stackId="1"
-                stroke={REGION_COLORS[region] ?? "#666"}
+                stroke={stateColor(region)}
                 fill={`url(#grad-${region.replace(/\s/g, "")})`}
-                strokeWidth={1.5}
+                strokeWidth={2}
               />
             ))}
           </AreaChart>
         </ResponsiveContainer>
       </div>
+    </div>
+  );
+}
+
+function KpiCard({
+  icon,
+  label,
+  value,
+  unit,
+  subtitle,
+  tone,
+  valueIsText,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  unit: string;
+  subtitle: string;
+  tone: "amber" | "green" | "red";
+  valueIsText?: boolean;
+}) {
+  const toneColor = {
+    amber: "text-accent-amber",
+    green: "text-accent-green",
+    red: "text-accent-red",
+  }[tone];
+  const border =
+    tone === "amber"
+      ? "border-l-accent-amber"
+      : tone === "green"
+      ? "border-l-accent-green"
+      : "border-l-accent-red";
+  return (
+    <div
+      className={`rounded-lg border border-white/5 bg-bg-card p-5 border-l-[3px] ${border}`}
+    >
+      <div className="flex items-center justify-between">
+        <p className="label-caps">{label}</p>
+        <div className={`${toneColor}`}>{icon}</div>
+      </div>
+      <p
+        className={`mt-2 font-mono text-2xl font-bold ${
+          valueIsText ? "text-text-primary" : toneColor
+        }`}
+      >
+        {value}
+        {!valueIsText && (
+          <span className="ml-1 text-sm font-normal text-text-secondary">
+            {unit}
+          </span>
+        )}
+      </p>
+      <p className="mt-1 text-[11px] text-text-secondary">
+        {valueIsText ? unit : subtitle}
+      </p>
     </div>
   );
 }

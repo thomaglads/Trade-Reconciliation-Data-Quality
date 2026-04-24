@@ -20,7 +20,16 @@ import {
 import { useEIAData } from "@/hooks/useEIAData";
 import { useKPIs } from "@/hooks/useKPIs";
 import { useEnergyStore } from "@/stores/useEnergyStore";
-import { REGION_COLORS } from "@/lib/geo/regions";
+import {
+  AXIS_PROPS,
+  GRID_PROPS,
+  TOOLTIP_CONTENT_STYLE,
+  TOOLTIP_LABEL_STYLE,
+  TOOLTIP_ITEM_STYLE,
+  formatKMB,
+  formatMoneyKMB,
+  stateColor,
+} from "@/lib/charts/theme";
 import { DataLoading, DataError } from "@/components/shared/LoadingSpinner";
 
 const KPI_REGIONS = [
@@ -31,12 +40,6 @@ const KPI_REGIONS = [
   "Colorado",
   "Oklahoma",
 ];
-
-function formatNum(n: number, decimals = 1): string {
-  if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(decimals)}M`;
-  if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(decimals)}K`;
-  return n.toFixed(decimals);
-}
 
 export default function KPIDashboard() {
   const { isLoadingData, dataError } = useEIAData();
@@ -63,101 +66,93 @@ export default function KPIDashboard() {
   return (
     <div className="space-y-6">
       {selectedRegion && (
-        <div className="flex items-center gap-3 rounded-lg border border-accent-blue/30 bg-accent-blue/5 px-4 py-2.5">
+        <div className="flex items-center gap-3 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-4 py-2.5">
           <span className="text-sm text-text-secondary">
             Filtered to{" "}
-            <span className="font-semibold text-accent-blue">{selectedRegion}</span>
-            <span className="ml-2 text-[11px] text-text-muted">
+            <span className="font-semibold text-accent-amber">{selectedRegion}</span>
+            <span className="ml-2 text-[11px] text-text-secondary">
               (set from Map View)
             </span>
           </span>
           <button
             onClick={() => setSelectedRegion(null)}
-            className="ml-auto rounded-md border border-border px-2.5 py-1 text-[11px] text-text-muted hover:text-text-primary"
+            className="ml-auto rounded-md border border-border px-2.5 py-1 text-[11px] text-text-secondary hover:text-text-primary"
           >
             Clear filter
           </button>
         </div>
       )}
+
       {/* KPI Cards */}
       {totals && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <GlassKPICard
-            icon={<Activity size={16} />}
+          <KPICard
+            icon={<Activity size={14} />}
             label="Projected Production"
-            value={formatNum(totals.totalProd)}
+            value={formatKMB(totals.totalProd)}
             unit="bbl"
             subtitle={`${activeRegions.length} region${activeRegions.length === 1 ? "" : "s"} tracked`}
-            accent="blue"
+            tone="amber"
           />
-          <GlassKPICard
-            icon={<TrendingUp size={16} />}
+          <KPICard
+            icon={<TrendingUp size={14} />}
             label="Avg Growth Rate"
             value={`${totals.avgGrowth >= 0 ? "+" : ""}${totals.avgGrowth.toFixed(2)}%`}
             unit="YoY"
             subtitle="Mean across regions"
-            accent={totals.avgGrowth >= 0 ? "green" : "red"}
+            tone={totals.avgGrowth >= 0 ? "green" : "red"}
           />
-          <GlassKPICard
-            icon={<DollarSign size={16} />}
+          <KPICard
+            icon={<DollarSign size={14} />}
             label="Revenue Potential"
-            value={`$${formatNum(totals.totalRev)}`}
+            value={formatMoneyKMB(totals.totalRev)}
             unit="@ $75 WTI"
-            subtitle="Production x WTI"
-            accent="amber"
+            subtitle="Production × price"
+            tone="amber"
           />
-          <GlassKPICard
-            icon={<TrendingDown size={16} />}
+          <KPICard
+            icon={<TrendingDown size={14} />}
             label="Avg Decline Rate"
             value={`${totals.avgDecline.toFixed(2)}%`}
             unit="3yr trailing"
             subtitle="Declining basins"
-            accent={totals.avgDecline < -5 ? "red" : "blue"}
+            tone={totals.avgDecline < -5 ? "red" : "amber"}
           />
         </div>
       )}
 
       {/* Bar Chart */}
       <div className="glass-card p-5">
-        <h3 className="mb-5 text-xs font-semibold uppercase tracking-widest text-text-muted">
+        <h3 className="chart-title mb-5">
           Projected Production by Region ({selectedYear})
         </h3>
-        <ResponsiveContainer width="100%" height={320}>
-          <BarChart data={kpis} layout="vertical">
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+        <ResponsiveContainer width="100%" height={340}>
+          <BarChart
+            data={kpis}
+            layout="vertical"
+            margin={{ top: 6, right: 20, bottom: 6, left: 10 }}
+          >
+            <CartesianGrid {...GRID_PROPS} />
             <XAxis
               type="number"
-              tick={{ fill: "#4a5568", fontSize: 11 }}
-              stroke="rgba(255,255,255,0.04)"
-              tickLine={false}
-              tickFormatter={(v: number) => `${formatNum(v)}`}
+              {...AXIS_PROPS}
+              tickFormatter={(v: number) => formatKMB(v, 0)}
             />
             <YAxis
               type="category"
               dataKey="region"
-              tick={{ fill: "#8892a4", fontSize: 11 }}
-              stroke="rgba(255,255,255,0.04)"
-              tickLine={false}
-              width={100}
+              {...AXIS_PROPS}
+              width={110}
             />
             <Tooltip
-              contentStyle={{
-                backgroundColor: "#151921",
-                border: "1px solid rgba(255,255,255,0.06)",
-                borderRadius: 10,
-                color: "#e8ecf4",
-                fontSize: 12,
-                boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
-              }}
-              formatter={(value) => [`${formatNum(Number(value))} bbl`]}
+              contentStyle={TOOLTIP_CONTENT_STYLE}
+              labelStyle={TOOLTIP_LABEL_STYLE}
+              itemStyle={TOOLTIP_ITEM_STYLE}
+              formatter={(value) => [`${formatKMB(Number(value))} bbl`, "Production"]}
             />
             <Bar dataKey="projectedProduction" radius={[0, 6, 6, 0]}>
               {kpis.map((k) => (
-                <Cell
-                  key={k.region}
-                  fill={REGION_COLORS[k.region] ?? "#00D1FF"}
-                  fillOpacity={0.7}
-                />
+                <Cell key={k.region} fill={stateColor(k.region)} fillOpacity={0.9} />
               ))}
             </Bar>
           </BarChart>
@@ -166,12 +161,10 @@ export default function KPIDashboard() {
 
       {/* Comparison Table */}
       <div className="glass-card p-5">
-        <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest text-text-muted">
-          Regional KPI Comparison
-        </h3>
+        <h3 className="chart-title mb-4">Regional KPI Comparison</h3>
         <div className="overflow-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-[11px] uppercase tracking-wider text-text-muted">
+            <thead className="text-[11px] uppercase tracking-wider text-text-secondary">
               <tr>
                 <th className="py-3 pr-4">Region</th>
                 <th className="py-3 pr-4 text-right">Production</th>
@@ -189,15 +182,13 @@ export default function KPIDashboard() {
                       <div className="flex items-center gap-2">
                         <span
                           className="h-2 w-2 rounded-full"
-                          style={{
-                            backgroundColor: REGION_COLORS[k.region] ?? "#666",
-                          }}
+                          style={{ backgroundColor: stateColor(k.region) }}
                         />
                         {k.region}
                       </div>
                     </td>
                     <td className="py-3 pr-4 text-right font-mono text-text-primary">
-                      {formatNum(k.projectedProduction)}
+                      {formatKMB(k.projectedProduction)}
                     </td>
                     <td
                       className={`py-3 pr-4 text-right font-mono ${
@@ -208,7 +199,7 @@ export default function KPIDashboard() {
                       {k.growthRate.toFixed(2)}%
                     </td>
                     <td className="py-3 pr-4 text-right font-mono text-accent-amber">
-                      ${formatNum(k.revenuePotential)}
+                      {formatMoneyKMB(k.revenuePotential)}
                     </td>
                     <td
                       className={`py-3 text-right font-mono ${
@@ -227,55 +218,44 @@ export default function KPIDashboard() {
   );
 }
 
-function GlassKPICard({
+function KPICard({
   icon,
   label,
   value,
   unit,
   subtitle,
-  accent,
+  tone,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   unit: string;
   subtitle: string;
-  accent: "green" | "red" | "blue" | "amber";
+  tone: "amber" | "green" | "red";
 }) {
-  const glowMap = {
-    green: "shadow-[0_0_20px_rgba(0,229,155,0.08)] border-accent-green/15",
-    red: "shadow-[0_0_20px_rgba(255,77,106,0.08)] border-accent-red/15",
-    blue: "shadow-[0_0_20px_rgba(0,209,255,0.08)] border-accent-blue/15",
-    amber: "shadow-[0_0_20px_rgba(255,178,36,0.08)] border-accent-amber/15",
-  };
-  const textMap = {
+  const toneColor = {
+    amber: "text-accent-amber",
     green: "text-accent-green",
     red: "text-accent-red",
-    blue: "text-accent-blue",
-    amber: "text-accent-amber",
-  };
-  const iconBgMap = {
-    green: "bg-accent-green/10",
-    red: "bg-accent-red/10",
-    blue: "bg-accent-blue/10",
-    amber: "bg-accent-amber/10",
-  };
-
+  }[tone];
+  const borderColor = {
+    amber: "border-l-accent-amber",
+    green: "border-l-accent-green",
+    red: "border-l-accent-red",
+  }[tone];
   return (
-    <div className={`glass-card border p-5 ${glowMap[accent]}`}>
+    <div
+      className={`rounded-lg border border-white/5 bg-bg-card p-5 border-l-[3px] ${borderColor}`}
+    >
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-text-muted">
-          {label}
-        </p>
-        <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${iconBgMap[accent]} ${textMap[accent]}`}>
-          {icon}
-        </div>
+        <p className="label-caps">{label}</p>
+        <div className={toneColor}>{icon}</div>
       </div>
-      <p className={`mt-2 font-mono text-2xl font-bold ${textMap[accent]}`}>
+      <p className={`mt-2 font-mono text-2xl font-bold ${toneColor}`}>
         {value}
       </p>
-      <p className="mt-1 text-[10px] text-text-muted">
-        {unit} &middot; {subtitle}
+      <p className="mt-1 text-[11px] text-text-secondary">
+        {unit} · {subtitle}
       </p>
     </div>
   );

@@ -73,15 +73,15 @@ function ForecastButton() {
       {/* Split button */}
       <div className="flex items-center">
         <button
-          className="flex items-center gap-2 rounded-l-lg border border-accent-blue/30 bg-accent-blue/10 px-4 py-2 text-sm font-semibold text-accent-blue transition-all hover:bg-accent-blue/20"
+          className="flex items-center gap-2 rounded-l-lg border border-accent-amber/40 bg-accent-amber/10 px-4 py-2 text-sm font-semibold text-accent-amber transition-all hover:bg-accent-amber/20"
         >
           <Calendar size={14} />
           <span className="font-mono">{selectedYear}</span>
         </button>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`flex items-center rounded-r-lg border border-l-0 border-accent-blue/30 bg-accent-blue/10 px-2 py-2 text-accent-blue transition-all hover:bg-accent-blue/20 ${
-            isOpen ? "bg-accent-blue/20" : ""
+          className={`flex items-center rounded-r-lg border border-l-0 border-accent-amber/40 bg-accent-amber/10 px-2 py-2 text-accent-amber transition-all hover:bg-accent-amber/20 ${
+            isOpen ? "bg-accent-amber/25" : ""
           }`}
         >
           <ChevronDown
@@ -98,7 +98,7 @@ function ForecastButton() {
             <span className="text-xs font-semibold uppercase tracking-widest text-text-muted">
               Forecast Year
             </span>
-            <span className="rounded-md bg-accent-blue/15 px-2.5 py-1 font-mono text-sm font-bold text-accent-blue">
+            <span className="rounded-md bg-accent-amber/15 px-2.5 py-1 font-mono text-sm font-bold text-accent-amber">
               {selectedYear}
             </span>
           </div>
@@ -122,7 +122,7 @@ function ForecastButton() {
                 onClick={() => setSelectedYear(y)}
                 className={`flex-1 rounded-md py-1 text-[10px] font-semibold transition-all ${
                   selectedYear === y
-                    ? "bg-accent-blue/20 text-accent-blue"
+                    ? "bg-accent-amber/20 text-accent-amber"
                     : "bg-bg-elevated text-text-muted hover:text-text-secondary"
                 }`}
               >
@@ -145,8 +145,8 @@ export default function Home() {
       {/* ── Vertical Sidebar ───────────────────────────────────── */}
       <aside className="flex w-[68px] flex-col items-center border-r border-border bg-bg-surface py-4">
         {/* Logo */}
-        <div className="mb-8 flex h-10 w-10 items-center justify-center rounded-xl bg-accent-blue/10 shadow-[0_0_15px_rgba(0,209,255,0.1)]">
-          <Zap size={20} className="text-accent-blue" />
+        <div className="mb-8 flex h-10 w-10 items-center justify-center rounded-xl bg-accent-amber/10 shadow-[0_0_18px_rgba(245,158,11,0.18)]">
+          <Zap size={20} className="text-accent-amber" />
         </div>
 
         {/* Nav items */}
@@ -161,17 +161,17 @@ export default function Home() {
                 title={item.label}
                 className={`group relative flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-200 ${
                   isActive
-                    ? "bg-accent-blue/15 text-accent-blue shadow-[0_0_12px_rgba(0,209,255,0.1)]"
-                    : "text-text-muted hover:bg-bg-elevated hover:text-text-secondary"
+                    ? "bg-accent-amber/15 text-accent-amber shadow-[0_0_14px_rgba(245,158,11,0.18)]"
+                    : "text-text-secondary hover:bg-bg-elevated hover:text-text-primary"
                 }`}
               >
                 <Icon size={20} />
                 {/* Active indicator */}
                 {isActive && (
-                  <div className="absolute -left-[17px] top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-accent-blue" />
+                  <div className="absolute -left-[17px] top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-accent-amber" />
                 )}
                 {/* Tooltip */}
-                <div className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                <div className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg border border-border bg-bg-card px-3 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
                   {item.label}
                 </div>
               </button>

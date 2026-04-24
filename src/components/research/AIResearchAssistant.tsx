@@ -119,8 +119,8 @@ export default function AIResearchAssistant() {
           <div className="flex h-full flex-col items-center justify-center px-4">
             {/* Glowing brain icon */}
             <div className="relative mb-6">
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-accent-blue/10 shadow-[0_0_40px_rgba(0,209,255,0.12)]">
-                <BrainCircuit size={36} className="text-accent-blue" />
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-accent-amber/10 shadow-[0_0_40px_rgba(245,158,11,0.12)]">
+                <BrainCircuit size={36} className="text-accent-amber" />
               </div>
               <div className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-accent-green/20">
                 <Sparkles size={12} className="text-accent-green" />
@@ -138,7 +138,7 @@ export default function AIResearchAssistant() {
             {/* Capabilities */}
             <div className="mt-8 flex items-center gap-6 text-[11px] text-text-muted">
               <div className="flex items-center gap-1.5">
-                <Database size={12} className="text-accent-blue" />
+                <Database size={12} className="text-accent-amber" />
                 Data-grounded
               </div>
               <div className="h-3 w-px bg-border" />
@@ -162,7 +162,7 @@ export default function AIResearchAssistant() {
                   className="glass-card-sm glow-border group flex items-center gap-3 px-4 py-3 text-left transition-all"
                 >
                   <div className="flex-1">
-                    <span className="text-[9px] font-semibold uppercase tracking-widest text-accent-blue">
+                    <span className="text-[9px] font-semibold uppercase tracking-widest text-accent-amber">
                       {prompt.category}
                     </span>
                     <p className="mt-0.5 text-xs text-text-secondary group-hover:text-text-primary transition-colors">
@@ -171,7 +171,7 @@ export default function AIResearchAssistant() {
                   </div>
                   <ArrowRight
                     size={14}
-                    className="text-text-muted opacity-0 transition-all group-hover:opacity-100 group-hover:text-accent-blue"
+                    className="text-text-muted opacity-0 transition-all group-hover:opacity-100 group-hover:text-accent-amber"
                   />
                 </button>
               ))}
@@ -190,13 +190,13 @@ export default function AIResearchAssistant() {
                 <div
                   className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm ${
                     msg.role === "user"
-                      ? "bg-accent-blue/15 border border-accent-blue/20 text-text-primary"
+                      ? "bg-accent-amber/15 border border-accent-amber/20 text-text-primary"
                       : "glass-card text-text-primary"
                   }`}
                 >
                   {msg.role === "assistant" && (
                     <div className="mb-2 flex items-center gap-2">
-                      <BrainCircuit size={12} className="text-accent-blue" />
+                      <BrainCircuit size={12} className="text-accent-amber" />
                       {msg.isDataBacked && (
                         <span className="flex items-center gap-1 text-[10px] font-semibold text-accent-green">
                           <Database size={10} />
@@ -219,9 +219,9 @@ export default function AIResearchAssistant() {
               <div className="flex justify-start">
                 <div className="glass-card flex items-center gap-3 px-4 py-3 text-sm">
                   <div className="flex gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent-blue animate-bounce" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent-blue animate-bounce [animation-delay:0.1s]" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent-blue animate-bounce [animation-delay:0.2s]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-amber animate-bounce" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-amber animate-bounce [animation-delay:0.1s]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-amber animate-bounce [animation-delay:0.2s]" />
                   </div>
                   <span className="text-xs text-text-muted">
                     Analyzing data...
@@ -248,13 +248,13 @@ export default function AIResearchAssistant() {
                 }
               }}
               placeholder="Ask about production, forecasts, or investment opportunities..."
-              className="w-full rounded-xl border border-border bg-bg-card px-4 py-3 pr-12 text-sm text-text-primary placeholder-text-muted transition-all focus:border-accent-blue/30 focus:shadow-[0_0_12px_rgba(0,209,255,0.06)] focus:outline-none"
+              className="w-full rounded-xl border border-border bg-bg-card px-4 py-3 pr-12 text-sm text-text-primary placeholder-text-muted transition-all focus:border-accent-amber/30 focus:shadow-[0_0_12px_rgba(245,158,11,0.06)] focus:outline-none"
             />
           </div>
           <button
             onClick={() => sendMessage(input)}
             disabled={isLoading || !input.trim()}
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-blue/15 text-accent-blue transition-all hover:bg-accent-blue/25 hover:shadow-[0_0_12px_rgba(0,209,255,0.15)] disabled:opacity-30 disabled:hover:bg-accent-blue/15 disabled:hover:shadow-none"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-amber/15 text-accent-amber transition-all hover:bg-accent-amber/25 hover:shadow-[0_0_12px_rgba(245,158,11,0.15)] disabled:opacity-30 disabled:hover:bg-accent-amber/15 disabled:hover:shadow-none"
           >
             <Send size={16} />
           </button>

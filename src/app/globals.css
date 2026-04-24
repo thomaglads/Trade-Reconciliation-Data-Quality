@@ -1,38 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  /* ── Midnight Tech Palette ─────────────────────────────── */
-  --bg-deep: #0B0E14;
-  --bg-surface: #111318;
-  --bg-card: #151921;
-  --bg-card-hover: #1a1f2b;
-  --bg-elevated: #1d2230;
-  --border: rgba(255, 255, 255, 0.06);
-  --border-subtle: rgba(255, 255, 255, 0.03);
-  --border-glow: rgba(0, 209, 255, 0.15);
+  /* ── Crude Oil Brand Palette ─────────────────────────────── */
+  --bg-deep: #0a0a0a;
+  --bg-surface: #0f172a;
+  --bg-card: #1e293b;
+  --bg-card-hover: #27344a;
+  --bg-elevated: #334155;
+  --border: #1e293b;
+  --border-subtle: rgba(30, 41, 59, 0.5);
+  --border-glow: rgba(245, 158, 11, 0.3);
 
   /* Text */
-  --text-primary: #e8ecf4;
-  --text-secondary: #8892a4;
-  --text-muted: #4a5568;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
-  /* Electric accents */
-  --accent-blue: #00D1FF;
-  --accent-green: #00E59B;
-  --accent-red: #FF4D6A;
-  --accent-amber: #FFB224;
-  --accent-cyan: #00D1FF;
-  --accent-purple: #A78BFA;
+  /* Brand accents */
+  --accent-amber: #f59e0b;
+  --accent-green: #22c55e;
+  --accent-red: #ef4444;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-purple: #8b5cf6;
+  --accent-orange: #f97316;
+  --accent-pink: #ec4899;
+  --accent-emerald: #10b981;
 
-  /* Glassmorphism */
-  --glass-bg: rgba(21, 25, 33, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.06);
+  /* Card surfaces */
+  --glass-bg: #1e293b;
+  --glass-border: rgba(148, 163, 184, 0.08);
   --glass-blur: 16px;
 
-  /* Glow */
-  --glow-blue: 0 0 20px rgba(0, 209, 255, 0.12);
-  --glow-green: 0 0 20px rgba(0, 229, 155, 0.12);
-  --glow-red: 0 0 20px rgba(255, 77, 106, 0.12);
+  /* Glows */
+  --glow-amber: 0 0 24px rgba(245, 158, 11, 0.18);
+  --glow-green: 0 0 20px rgba(34, 197, 94, 0.12);
+  --glow-red: 0 0 20px rgba(239, 68, 68, 0.12);
 }
 
 @theme inline {
@@ -47,12 +50,15 @@
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
-  --color-accent-blue: var(--accent-blue);
+  --color-accent-amber: var(--accent-amber);
   --color-accent-green: var(--accent-green);
   --color-accent-red: var(--accent-red);
-  --color-accent-amber: var(--accent-amber);
+  --color-accent-blue: var(--accent-blue);
   --color-accent-cyan: var(--accent-cyan);
   --color-accent-purple: var(--accent-purple);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-emerald: var(--accent-emerald);
   --color-glass-bg: var(--glass-bg);
   --color-glass-border: var(--glass-border);
   --font-sans: var(--font-inter);
@@ -61,7 +67,7 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.08) transparent;
+  scrollbar-color: rgba(245, 158, 11, 0.2) transparent;
 }
 
 body {
@@ -70,22 +76,22 @@ body {
 }
 
 /* ── Scrollbar ───────────────────────────────────────────── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(148, 163, 184, 0.12);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(245, 158, 11, 0.35);
 }
 
-/* ── Year Slider — Electric Blue ─────────────────────────── */
+/* ── Range Slider — Amber ─────────────────────────────────── */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(148, 163, 184, 0.18);
   border-radius: 2px;
   outline: none;
 }
@@ -95,40 +101,42 @@ input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--accent-blue);
+  background: var(--accent-amber);
   cursor: pointer;
   border: 2px solid var(--bg-deep);
-  box-shadow: 0 0 10px rgba(0, 209, 255, 0.4);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
 }
 
-/* ── Glass Card Utility ──────────────────────────────────── */
+/* ── Card Utilities ──────────────────────────────────────── */
 .glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background: var(--bg-card);
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .glass-card-sm {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background: var(--bg-card);
   border: 1px solid var(--glass-border);
+  border-radius: 6px;
+}
+
+/* KPI-style card with amber left accent */
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--accent-amber);
   border-radius: 8px;
 }
 
-/* ── Glow Border Hover ───────────────────────────────────── */
 .glow-border {
   border: 1px solid var(--glass-border);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .glow-border:hover {
   border-color: var(--border-glow);
-  box-shadow: var(--glow-blue);
+  box-shadow: var(--glow-amber);
 }
 
-/* ── Subtle pulse for active states ──────────────────────── */
 @keyframes subtle-glow {
   0%, 100% { opacity: 0.6; }
   50% { opacity: 1; }
@@ -137,8 +145,38 @@ input[type="range"]::-webkit-slider-thumb {
   animation: subtle-glow 2s ease-in-out infinite;
 }
 
-/* ── Select dropdown dark ────────────────────────────────── */
+/* ── Typography helpers ──────────────────────────────────── */
+.label-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.chart-title {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-amber);
+}
+
+/* ── Dropdown options ────────────────────────────────────── */
 select option {
   background: var(--bg-card);
   color: var(--text-primary);
+}
+
+/* ── Recharts overrides ──────────────────────────────────── */
+.recharts-cartesian-axis-tick-value tspan {
+  fill: #f8fafc;
+  font-size: 12px;
+}
+.recharts-legend-item-text {
+  color: #f8fafc !important;
+  font-size: 12px !important;
+}
+.recharts-tooltip-cursor {
+  fill: rgba(245, 158, 11, 0.06);
 }

@@ -28,6 +28,17 @@ import {
   getRegionalDefaults,
   type WellEconomicsInputs,
 } from "@/lib/calculations/well-economics";
+import {
+  AXIS_PROPS,
+  GRID_PROPS,
+  TOOLTIP_CONTENT_STYLE,
+  TOOLTIP_LABEL_STYLE,
+  TOOLTIP_ITEM_STYLE,
+  LEGEND_PROPS,
+  CHART_COLORS,
+  formatKMB,
+  formatMoneyKMB,
+} from "@/lib/charts/theme";
 
 const DEFAULT_INPUTS: WellEconomicsInputs = {
   initialProduction: 500,
@@ -41,25 +52,11 @@ const DEFAULT_INPUTS: WellEconomicsInputs = {
   discountRate: 10,
 };
 
-function fmtMoney(n: number, decimals = 2): string {
-  if (Math.abs(n) >= 1_000_000)
-    return `$${(n / 1_000_000).toFixed(decimals)}M`;
-  if (Math.abs(n) >= 1_000) return `$${(n / 1_000).toFixed(decimals)}K`;
-  return `$${n.toFixed(decimals)}`;
-}
-
-function fmtNum(n: number, decimals = 1): string {
-  if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(decimals)}M`;
-  if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(decimals)}K`;
-  return n.toFixed(decimals);
-}
-
 export default function WellEconomics() {
   const selectedRegion = useEnergyStore((s) => s.selectedRegion);
   const [inputs, setInputs] = useState<WellEconomicsInputs>(DEFAULT_INPUTS);
   const [appliedRegion, setAppliedRegion] = useState<string | null>(null);
 
-  // Pre-fill defaults when a region is selected (from Map tab)
   useEffect(() => {
     if (selectedRegion && selectedRegion !== appliedRegion) {
       const d = getRegionalDefaults(selectedRegion);
@@ -123,7 +120,7 @@ export default function WellEconomics() {
           </span>
           <button
             onClick={resetDefaults}
-            className="ml-auto rounded-md border border-border px-2.5 py-1 text-[11px] text-text-muted hover:text-text-primary"
+            className="ml-auto rounded-md border border-border px-2.5 py-1 text-[11px] text-text-secondary hover:text-text-primary"
           >
             Reset to generic
           </button>
@@ -133,32 +130,32 @@ export default function WellEconomics() {
       {/* Output KPI cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
         <OutputCard
-          icon={<Droplet size={16} />}
+          icon={<Droplet size={14} />}
           label="EUR"
-          value={fmtNum(result.eur / 1000, 1)}
+          value={formatKMB(result.eur / 1000, 1)}
           unit="Mbbl"
-          accent="blue"
+          tone="amber"
         />
         <OutputCard
-          icon={<DollarSign size={16} />}
+          icon={<DollarSign size={14} />}
           label="NPV @ 10%"
           value={`${(result.npv / 1_000_000).toFixed(2)}`}
           unit="$M"
-          accent={result.npv >= 0 ? "green" : "red"}
+          tone={result.npv >= 0 ? "green" : "red"}
         />
         <OutputCard
-          icon={<Percent size={16} />}
+          icon={<Percent size={14} />}
           label="IRR"
           value={result.irr === null ? "—" : `${result.irr.toFixed(1)}%`}
           unit="annualized"
-          accent={
+          tone={
             result.irr !== null && result.irr >= inputs.discountRate
               ? "green"
               : "red"
           }
         />
         <OutputCard
-          icon={<Clock size={16} />}
+          icon={<Clock size={14} />}
           label="Payback"
           value={
             result.paybackMonths === null
@@ -166,21 +163,21 @@ export default function WellEconomics() {
               : `${result.paybackMonths}`
           }
           unit="months"
-          accent="amber"
+          tone="amber"
         />
         <OutputCard
-          icon={<TrendingUp size={16} />}
+          icon={<TrendingUp size={14} />}
           label="Peak Revenue"
-          value={fmtMoney(result.peakRevenue, 0)}
+          value={formatMoneyKMB(result.peakRevenue, 1)}
           unit="per month"
-          accent="amber"
+          tone="amber"
         />
         <OutputCard
-          icon={<Gauge size={16} />}
+          icon={<Gauge size={14} />}
           label="Total Revenue"
-          value={fmtMoney(result.totalRevenue, 1)}
+          value={formatMoneyKMB(result.totalRevenue, 1)}
           unit="life of well"
-          accent="amber"
+          tone="amber"
         />
       </div>
 
@@ -188,12 +185,10 @@ export default function WellEconomics() {
         {/* Inputs panel */}
         <div className="glass-card p-5 lg:col-span-1">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-text-muted">
-              Well Inputs
-            </h3>
+            <h3 className="chart-title">Well Inputs</h3>
             <button
               onClick={resetDefaults}
-              className="text-[10px] font-semibold text-accent-amber hover:text-accent-amber/80"
+              className="text-[10px] font-bold uppercase tracking-widest text-accent-amber hover:text-accent-amber/80"
             >
               Reset
             </button>
@@ -287,67 +282,61 @@ export default function WellEconomics() {
         {/* Charts */}
         <div className="space-y-6 lg:col-span-2">
           <div className="glass-card p-5">
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest text-text-muted">
+            <h3 className="chart-title mb-4">
               Production Decline Curve (Arps Exponential)
             </h3>
-            <ResponsiveContainer width="100%" height={280}>
-              <ComposedChart data={productionChartData}>
+            <ResponsiveContainer width="100%" height={300}>
+              <ComposedChart
+                data={productionChartData}
+                margin={{ top: 10, right: 30, bottom: 18, left: 0 }}
+              >
                 <defs>
-                  <linearGradient id="prodGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFB224" stopOpacity={0.18} />
-                    <stop offset="100%" stopColor="#FFB224" stopOpacity={0} />
+                  <linearGradient id="declineGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={CHART_COLORS.amber} stopOpacity={0.22} />
+                    <stop offset="100%" stopColor={CHART_COLORS.amber} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,0.04)"
-                />
+                <CartesianGrid {...GRID_PROPS} />
                 <XAxis
                   dataKey="month"
-                  tick={{ fill: "#4a5568", fontSize: 11 }}
-                  stroke="rgba(255,255,255,0.04)"
-                  tickLine={false}
+                  {...AXIS_PROPS}
                   label={{
                     value: "Month",
                     position: "insideBottom",
-                    offset: -5,
-                    style: { fill: "#4a5568", fontSize: 10 },
+                    offset: -8,
+                    fill: CHART_COLORS.white,
+                    fontSize: 12,
                   }}
                 />
                 <YAxis
                   yAxisId="left"
-                  tick={{ fill: "#4a5568", fontSize: 11 }}
-                  stroke="rgba(255,255,255,0.04)"
-                  tickLine={false}
-                  tickFormatter={(v: number) => `${fmtNum(v, 0)}`}
+                  {...AXIS_PROPS}
+                  width={60}
+                  tickFormatter={(v: number) => formatKMB(v, 0)}
                 />
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  tick={{ fill: "#4a5568", fontSize: 11 }}
-                  stroke="rgba(255,255,255,0.04)"
-                  tickLine={false}
-                  tickFormatter={(v: number) => `${fmtNum(v, 0)}`}
+                  {...AXIS_PROPS}
+                  width={60}
+                  tickFormatter={(v: number) => formatKMB(v, 0)}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#151921",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                    borderRadius: 10,
-                    color: "#e8ecf4",
-                    fontSize: 12,
-                  }}
+                  contentStyle={TOOLTIP_CONTENT_STYLE}
+                  labelStyle={TOOLTIP_LABEL_STYLE}
+                  itemStyle={TOOLTIP_ITEM_STYLE}
                   formatter={(value, name) => [
-                    `${fmtNum(Number(value))} bbl`,
+                    `${formatKMB(Number(value))} bbl`,
                     String(name),
                   ]}
+                  labelFormatter={(v) => `Month ${v}`}
                 />
-                <Legend wrapperStyle={{ fontSize: 11, color: "#8892a4" }} />
+                <Legend {...LEGEND_PROPS} />
                 <Line
                   yAxisId="left"
                   type="monotone"
                   dataKey="production"
-                  stroke="#FFB224"
+                  stroke={CHART_COLORS.amber}
                   strokeWidth={2}
                   dot={false}
                   name="Monthly Production"
@@ -356,7 +345,7 @@ export default function WellEconomics() {
                   yAxisId="right"
                   type="monotone"
                   dataKey="cumulative"
-                  stroke="#00D1FF"
+                  stroke={CHART_COLORS.white}
                   strokeWidth={2}
                   strokeDasharray="5 3"
                   dot={false}
@@ -367,74 +356,68 @@ export default function WellEconomics() {
           </div>
 
           <div className="glass-card p-5">
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest text-text-muted">
-              Cash Flow Waterfall
-            </h3>
-            <ResponsiveContainer width="100%" height={280}>
-              <ComposedChart data={cashFlowChartData}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,0.04)"
-                />
+            <h3 className="chart-title mb-4">Cash Flow Waterfall</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <ComposedChart
+                data={cashFlowChartData}
+                margin={{ top: 10, right: 30, bottom: 18, left: 0 }}
+              >
+                <CartesianGrid {...GRID_PROPS} />
                 <XAxis
                   dataKey="month"
-                  tick={{ fill: "#4a5568", fontSize: 11 }}
-                  stroke="rgba(255,255,255,0.04)"
-                  tickLine={false}
+                  {...AXIS_PROPS}
                   label={{
                     value: "Month",
                     position: "insideBottom",
-                    offset: -5,
-                    style: { fill: "#4a5568", fontSize: 10 },
+                    offset: -8,
+                    fill: CHART_COLORS.white,
+                    fontSize: 12,
                   }}
                 />
                 <YAxis
-                  tick={{ fill: "#4a5568", fontSize: 11 }}
-                  stroke="rgba(255,255,255,0.04)"
-                  tickLine={false}
-                  tickFormatter={(v: number) => `${fmtMoney(v, 0)}`}
+                  {...AXIS_PROPS}
+                  width={70}
+                  tickFormatter={(v: number) => formatMoneyKMB(v, 0)}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#151921",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                    borderRadius: 10,
-                    color: "#e8ecf4",
-                    fontSize: 12,
-                  }}
+                  contentStyle={TOOLTIP_CONTENT_STYLE}
+                  labelStyle={TOOLTIP_LABEL_STYLE}
+                  itemStyle={TOOLTIP_ITEM_STYLE}
                   formatter={(value, name) => [
-                    fmtMoney(Number(value), 2),
+                    formatMoneyKMB(Number(value), 2),
                     String(name),
                   ]}
+                  labelFormatter={(v) => `Month ${v}`}
                 />
-                <Legend wrapperStyle={{ fontSize: 11, color: "#8892a4" }} />
+                <Legend {...LEGEND_PROPS} />
                 <ReferenceLine
                   y={0}
-                  stroke="#FF4D6A"
-                  strokeDasharray="3 3"
+                  stroke={CHART_COLORS.white}
+                  strokeDasharray="4 3"
+                  strokeWidth={1.5}
                   label={{
                     value: "Break-even",
-                    fill: "#FF4D6A",
+                    fill: CHART_COLORS.white,
                     fontSize: 10,
                     position: "insideTopRight",
                   }}
                 />
                 <Bar
                   dataKey="revenue"
-                  fill="#00E59B"
-                  fillOpacity={0.6}
+                  fill={CHART_COLORS.green}
+                  fillOpacity={0.75}
                   name="Revenue"
                 />
                 <Bar
                   dataKey="costs"
-                  fill="#FF4D6A"
-                  fillOpacity={0.6}
+                  fill={CHART_COLORS.red}
+                  fillOpacity={0.75}
                   name="Costs"
                 />
                 <Line
                   type="monotone"
                   dataKey="cashFlow"
-                  stroke="#FFB224"
+                  stroke={CHART_COLORS.white}
                   strokeWidth={2}
                   dot={false}
                   name="Net Cash Flow"
@@ -442,7 +425,7 @@ export default function WellEconomics() {
                 <Line
                   type="monotone"
                   dataKey="cumulative"
-                  stroke="#00D1FF"
+                  stroke={CHART_COLORS.amber}
                   strokeWidth={2}
                   strokeDasharray="5 3"
                   dot={false}
@@ -477,10 +460,8 @@ function InputField({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <label className="text-[10px] font-semibold uppercase tracking-widest text-text-muted">
-          {label}
-        </label>
-        <span className="text-[10px] text-text-muted">{unit}</span>
+        <label className="label-caps">{label}</label>
+        <span className="text-[10px] text-text-secondary">{unit}</span>
       </div>
       <div className="flex items-center gap-2">
         <input
@@ -493,7 +474,7 @@ function InputField({
             const v = Number(e.target.value);
             if (Number.isFinite(v)) onChange(v);
           }}
-          className="w-24 rounded-md border border-border bg-bg-deep px-2 py-1.5 font-mono text-sm text-accent-amber focus:border-accent-amber/50 focus:outline-none"
+          className="w-24 rounded-md border border-white/5 bg-bg-deep px-2 py-1.5 font-mono text-sm text-accent-amber focus:border-accent-amber/60 focus:outline-none"
         />
         <input
           type="range"
@@ -502,8 +483,8 @@ function InputField({
           max={max}
           step={step}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="flex-1 accent-amber-500"
-          style={{ accentColor: "#FFB224" }}
+          className="flex-1"
+          style={{ accentColor: "#f59e0b" }}
         />
       </div>
     </div>
@@ -515,49 +496,35 @@ function OutputCard({
   label,
   value,
   unit,
-  accent,
+  tone,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   unit: string;
-  accent: "green" | "red" | "blue" | "amber";
+  tone: "green" | "red" | "amber";
 }) {
-  const glowMap = {
-    green: "shadow-[0_0_20px_rgba(0,229,155,0.08)] border-accent-green/15",
-    red: "shadow-[0_0_20px_rgba(255,77,106,0.08)] border-accent-red/15",
-    blue: "shadow-[0_0_20px_rgba(0,209,255,0.08)] border-accent-blue/15",
-    amber: "shadow-[0_0_20px_rgba(255,178,36,0.08)] border-accent-amber/15",
-  };
-  const textMap = {
+  const toneColor = {
+    amber: "text-accent-amber",
     green: "text-accent-green",
     red: "text-accent-red",
-    blue: "text-accent-blue",
-    amber: "text-accent-amber",
-  };
-  const iconBgMap = {
-    green: "bg-accent-green/10",
-    red: "bg-accent-red/10",
-    blue: "bg-accent-blue/10",
-    amber: "bg-accent-amber/10",
-  };
+  }[tone];
+  const borderColor = {
+    amber: "border-l-accent-amber",
+    green: "border-l-accent-green",
+    red: "border-l-accent-red",
+  }[tone];
 
   return (
-    <div className={`glass-card border p-4 ${glowMap[accent]}`}>
+    <div
+      className={`rounded-lg border border-white/5 bg-bg-card p-4 border-l-[3px] ${borderColor}`}
+    >
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-text-muted">
-          {label}
-        </p>
-        <div
-          className={`flex h-6 w-6 items-center justify-center rounded-lg ${iconBgMap[accent]} ${textMap[accent]}`}
-        >
-          {icon}
-        </div>
+        <p className="label-caps">{label}</p>
+        <div className={toneColor}>{icon}</div>
       </div>
-      <p className={`mt-2 font-mono text-xl font-bold ${textMap[accent]}`}>
-        {value}
-      </p>
-      <p className="mt-0.5 text-[10px] text-text-muted">{unit}</p>
+      <p className={`mt-2 font-mono text-xl font-bold ${toneColor}`}>{value}</p>
+      <p className="mt-0.5 text-[10px] text-text-secondary">{unit}</p>
     </div>
   );
 }

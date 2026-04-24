@@ -69,15 +69,16 @@ export const REGIONS: Region[] = [
   },
 ];
 
+// Canonical state palette — matches lib/charts/theme.ts STATE_COLORS.
 export const REGION_COLORS: Record<string, string> = {
-  "U.S.": "#3b82f6",
-  Texas: "#ef4444",
-  "New Mexico": "#f59e0b",
-  "North Dakota": "#22c55e",
-  Alaska: "#06b6d4",
-  Colorado: "#8b5cf6",
+  "U.S.": "#f59e0b",
+  Texas: "#f59e0b",
+  "North Dakota": "#3b82f6",
+  "New Mexico": "#10b981",
+  Alaska: "#8b5cf6",
+  Colorado: "#f97316",
   Oklahoma: "#ec4899",
-  California: "#f97316",
+  California: "#06b6d4",
   Wyoming: "#14b8a6",
   Louisiana: "#6366f1",
   Pennsylvania: "#a3e635",
