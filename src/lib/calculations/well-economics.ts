@@ -196,22 +196,26 @@ export interface RegionalDefaults {
   loe: number;
 }
 
+// LOE here is "all-in variable cost per bbl": operating expense + severance
+// tax + gathering & transportation. This is what analysts use for IRR, and
+// it's required to land the Texas default (IP=800, D=7%, D&C=$9M) in a
+// realistic 20-30% IRR band instead of the >100% you'd get with pure opex.
 export const REGIONAL_DEFAULTS: Record<string, RegionalDefaults> = {
-  Texas:           { initialProduction: 800, declineRate: 7,  dncCost: 9.0,  loe: 10 },
-  "North Dakota":  { initialProduction: 600, declineRate: 9,  dncCost: 8.0,  loe: 14 },
-  "New Mexico":    { initialProduction: 700, declineRate: 8,  dncCost: 8.5,  loe: 11 },
-  Colorado:        { initialProduction: 500, declineRate: 10, dncCost: 7.0,  loe: 13 },
-  Alaska:          { initialProduction: 400, declineRate: 5,  dncCost: 12.0, loe: 18 },
-  Oklahoma:        { initialProduction: 450, declineRate: 9,  dncCost: 7.5,  loe: 12 },
-  California:      { initialProduction: 200, declineRate: 4,  dncCost: 6.0,  loe: 22 },
-  Wyoming:         { initialProduction: 350, declineRate: 8,  dncCost: 7.0,  loe: 14 },
-  Louisiana:       { initialProduction: 300, declineRate: 10, dncCost: 8.5,  loe: 16 },
-  Pennsylvania:    { initialProduction: 150, declineRate: 12, dncCost: 9.5,  loe: 10 },
-  Utah:            { initialProduction: 300, declineRate: 8,  dncCost: 7.0,  loe: 15 },
-  Montana:         { initialProduction: 250, declineRate: 7,  dncCost: 6.5,  loe: 16 },
-  "West Virginia": { initialProduction: 120, declineRate: 11, dncCost: 8.0,  loe: 11 },
-  Kansas:          { initialProduction: 150, declineRate: 6,  dncCost: 4.5,  loe: 18 },
-  Mississippi:     { initialProduction: 200, declineRate: 7,  dncCost: 5.5,  loe: 17 },
+  Texas:           { initialProduction: 800, declineRate: 7,  dncCost: 9.0,  loe: 26 },
+  "North Dakota":  { initialProduction: 600, declineRate: 9,  dncCost: 8.0,  loe: 24 },
+  "New Mexico":    { initialProduction: 700, declineRate: 8,  dncCost: 8.5,  loe: 24 },
+  Colorado:        { initialProduction: 500, declineRate: 10, dncCost: 7.0,  loe: 22 },
+  Alaska:          { initialProduction: 400, declineRate: 5,  dncCost: 12.0, loe: 28 },
+  Oklahoma:        { initialProduction: 450, declineRate: 9,  dncCost: 7.5,  loe: 22 },
+  California:      { initialProduction: 200, declineRate: 4,  dncCost: 6.0,  loe: 32 },
+  Wyoming:         { initialProduction: 350, declineRate: 8,  dncCost: 7.0,  loe: 24 },
+  Louisiana:       { initialProduction: 300, declineRate: 10, dncCost: 8.5,  loe: 26 },
+  Pennsylvania:    { initialProduction: 150, declineRate: 12, dncCost: 9.5,  loe: 20 },
+  Utah:            { initialProduction: 300, declineRate: 8,  dncCost: 7.0,  loe: 25 },
+  Montana:         { initialProduction: 250, declineRate: 7,  dncCost: 6.5,  loe: 26 },
+  "West Virginia": { initialProduction: 120, declineRate: 11, dncCost: 8.0,  loe: 21 },
+  Kansas:          { initialProduction: 150, declineRate: 6,  dncCost: 4.5,  loe: 28 },
+  Mississippi:     { initialProduction: 200, declineRate: 7,  dncCost: 5.5,  loe: 27 },
 };
 
 export const DEFAULT_REGIONAL: RegionalDefaults = {

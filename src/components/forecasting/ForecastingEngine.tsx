@@ -181,8 +181,8 @@ export default function ForecastingEngine() {
                 fill: CHART_COLORS.amber,
                 fontSize: 13,
                 fontWeight: 700,
-                position: "top",
-                offset: 8,
+                position: "insideBottomRight",
+                offset: 15,
               }}
             />
 
