@@ -1,121 +1,79 @@
 # KPI Definitions
 
-Each KPI in the Energy Intelligence System is designed to answer a specific business development question. All KPIs update dynamically based on the **selected forecast year** and can be compared across regions.
+Each KPI in the Energy Intelligence System answers a specific business development question. All KPIs update dynamically based on the selected forecast year and region.
 
 ---
 
 ## 1. Projected Production Estimate
 
-**Business question:** "How much will this region produce in the target year?"
+**Definition:** The forecasted annual crude oil production (thousand barrels) for a given region and year. For historical years it returns the actual EIA-reported value; for years beyond the available data it returns the OLS regression prediction.
 
-**Definition:** The forecasted annual crude oil production (in thousand barrels) for a given region and year, derived from OLS linear regression on historical EIA data.
+**Formula:**
+```
+y = m·x + b
+```
+fitted via OLS linear regression on the historical EIA production series for the region. `x` is the year, `m` is the slope, `b` is the intercept.
 
-**Calculation:**
-- For historical years (where EIA data exists): the actual reported annual production value
-- For future years (beyond available data): the value predicted by the linear regression model trained on all available historical data up to the selected year
-- Formula: `y = mx + b` where `x` is the year, `m` is the slope, and `b` is the intercept from OLS regression
+**Data source:** EIA Open Data API — `petroleum/crd/crpdn` (crude oil production by state, annual frequency).
 
-**Data source:** EIA Open Data API — `petroleum/crd/crpdn/data` (crude oil production by state, annual frequency)
-
-**Why it matters:** This is the Tier 1 required KPI. It directly quantifies the production opportunity in a region, enabling side-by-side comparison of where to allocate business development resources.
-
-**Edge cases:**
-- If R² < 0.3, the forecast is flagged as unreliable in the UI
-- Negative predictions are clamped to zero (production cannot be negative)
+**Business use:** This is the headline KPI. It directly quantifies the production opportunity in a region and enables side-by-side regional comparison for capital allocation. It is the same EIA series institutional investors and operators reference, so any number in the dashboard is traceable to a public source.
 
 ---
 
 ## 2. Production Growth Rate
 
-**Business question:** "Is production in this region accelerating or slowing down?"
+**Definition:** Year-over-year percentage change in production (actual or projected) for the selected region and year.
 
-**Definition:** The year-over-year percentage change in production (actual or projected) for a given region.
-
-**Calculation:**
+**Formula:**
 ```
-growthRate = ((currentYearProduction - previousYearProduction) / previousYearProduction) × 100
+growthRate = (yearN − yearN-1) / yearN-1 × 100
 ```
-- `currentYearProduction`: actual or forecasted value for the selected year
-- `previousYearProduction`: actual or forecasted value for the year before
-- If previous year production is zero, growth rate defaults to 0%
+where each term is the actual value when available, otherwise the regression-projected value.
 
-**Displayed as:** Percentage with sign (e.g., +4.52% or -2.31%)
+**Data source:** Derived from the Projected Production Estimate (EIA via OLS regression).
 
-**Why it matters:** A region with high absolute production but declining growth may be less attractive than a smaller but rapidly growing region. Growth rate helps analysts identify momentum.
+**Business use:** Distinguishes high-volume but stagnant regions from smaller, accelerating ones. A region with declining YoY growth may be less attractive even if its absolute production is high — growth rate is the momentum signal that pure production volume hides.
 
 ---
 
-## 3. Production Decline Rate
+## 3. Revenue Potential
 
-**Business question:** "Is this basin maturing? How fast is output dropping?"
+**Definition:** Estimated dollar revenue from a region's projected production at a given WTI crude price.
 
-**Definition:** The percentage change in production over a trailing 3-year window ending at the selected year.
-
-**Calculation:**
-```
-declineRate = ((yearNProduction - yearN3Production) / yearN3Production) × 100
-```
-- Uses the trailing 3-year window: `[selectedYear - 3, selectedYear]`
-- Pulls actual values where available, otherwise uses forecasted values
-- Requires at least 2 data points in the window; otherwise returns 0
-
-**Displayed as:** Percentage — negative values indicate decline, positive values indicate growth over the window.
-
-**Why it matters:** Mature basins with steep decline rates (e.g., Alaska) require higher investment just to maintain output. This KPI flags regions where new wells may not offset natural depletion, helping analysts avoid overcommitting to declining assets.
-
----
-
-## 4. Revenue Potential
-
-**Business question:** "What is the dollar-value opportunity in this region?"
-
-**Definition:** The estimated revenue from a region's projected production, calculated using a WTI crude oil price assumption.
-
-**Calculation:**
+**Formula:**
 ```
 revenuePotential = projectedProduction × wtiPrice
 ```
-- `projectedProduction`: the Projected Production Estimate for the selected year (thousand barrels)
-- `wtiPrice`: defaults to $75/barrel (configurable)
+- `projectedProduction` is the Projected Production Estimate for the selected year (thousand barrels).
+- `wtiPrice` is the live WTI spot price from FRED (`DCOILWTICO`), with a configurable override.
 
-**Displayed as:** USD value (e.g., $142.5M)
+**Data source:** EIA production × FRED WTI price.
 
-**Why it matters:** Production volume alone doesn't capture economic value. Revenue potential converts barrels into dollars, making it easier for business development teams to prioritize regions by financial opportunity. The $75 WTI assumption is conservative and reflects 2024 average pricing.
-
-**Limitations:** This is a simplified estimate. It does not account for:
-- Regional price differentials (e.g., WCS discount for heavy crude)
-- Operating costs or royalties
-- Natural gas liquids revenue
-- Commodity price volatility
+**Business use:** Converts barrels into dollars so business development teams can prioritize regions by financial opportunity, not just volume. A small region at a high price point can outweigh a larger region at depressed prices. Note that this is a top-line revenue estimate — it does not account for regional basis differentials, royalties, or operating costs.
 
 ---
 
-## 5. Consistency Score (Planned — Tier 2)
+## 4. Decline Rate
 
-**Business question:** "How reliably does this region produce across years?"
+**Definition:** The trailing 3-year average annual rate of production change for the selected region, ending at the selected year.
 
-**Definition:** A measure of production volatility — how much annual output fluctuates around the trend line.
-
-**Planned calculation:**
+**Formula:**
 ```
-consistencyScore = 1 - (standardDeviation(residuals) / meanProduction)
+declineRate = mean( YoY% for [year-2, year-1, year] )
 ```
-- `residuals`: difference between actual production and the regression trend line for each year
-- `meanProduction`: average annual production across all available years
-- Score ranges from 0 (highly volatile) to 1 (very consistent)
+where each YoY% is computed from the EIA production series (actual values where available, projected otherwise). Negative values indicate decline; positive values indicate growth over the window.
 
-**Why it matters:** Two regions may have the same projected production, but if one is highly volatile (boom-bust cycles) and the other is steady, the steady producer is lower risk. This KPI helps risk-averse analysts weight their regional comparisons.
+**Data source:** Derived from the EIA production series.
 
-**Status:** Planned for implementation. The underlying data (regression residuals, standard error) is already computed by the forecasting engine. Surfacing it as a named KPI in the UI is a Tier 2 stretch goal.
+**Business use:** Flags maturing basins where new investment is required just to maintain output. Mature regions with steep decline rates (e.g., Alaska) need a higher drilling cadence to offset natural depletion. Pairing decline rate with projected production tells an analyst whether the headline volume is sustainable or eroding.
 
 ---
 
-## KPI Summary Table
+## KPI Summary
 
-| KPI | Unit | Update Trigger | Tier |
-|-----|------|---------------|------|
-| Projected Production Estimate | thousand barrels | Year selector or region change | Tier 1 (required) |
-| Production Growth Rate | % YoY | Year selector or region change | Tier 2 |
-| Production Decline Rate | % (3yr trailing) | Year selector or region change | Tier 2 |
-| Revenue Potential | USD | Year selector, region, or WTI price change | Tier 2 |
-| Consistency Score | 0–1 score | Region change | Tier 2 (planned) |
+| KPI | Unit | Update Trigger |
+|-----|------|----------------|
+| Projected Production Estimate | thousand barrels | Year or region change |
+| Production Growth Rate | % YoY | Year or region change |
+| Revenue Potential | USD | Year, region, or WTI change |
+| Decline Rate | % (3yr trailing avg) | Year or region change |
