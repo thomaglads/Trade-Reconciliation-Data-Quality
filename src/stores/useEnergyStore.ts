@@ -33,6 +33,11 @@ interface EnergyState {
   dataError: string | null;
   setDataError: (err: string | null) => void;
 
+  // FRED WTI price (live, $/bbl)
+  wtiPrice: number | null;
+  wtiAsOf: string | null;
+  setWTI: (price: number | null, asOf: string | null) => void;
+
   // Forecast cache
   forecastData: Record<string, ForecastPoint[]>; // keyed by region
   setForecastData: (region: string, data: ForecastPoint[]) => void;
@@ -75,6 +80,10 @@ export const useEnergyStore = create<EnergyState>((set) => ({
   setIsLoadingData: (v) => set({ isLoadingData: v }),
   dataError: null,
   setDataError: (err) => set({ dataError: err }),
+
+  wtiPrice: null,
+  wtiAsOf: null,
+  setWTI: (price, asOf) => set({ wtiPrice: price, wtiAsOf: asOf }),
 
   forecastData: {},
   setForecastData: (region, data) =>

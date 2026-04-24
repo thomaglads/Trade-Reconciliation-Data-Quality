@@ -17,6 +17,7 @@ export function useEIAData() {
   const setIsLoadingData = useEnergyStore((s) => s.setIsLoadingData);
   const dataError = useEnergyStore((s) => s.dataError);
   const setDataError = useEnergyStore((s) => s.setDataError);
+  const setWTI = useEnergyStore((s) => s.setWTI);
 
   useEffect(() => {
     if (productionData.length > 0 || fetchInFlight) return;
@@ -37,6 +38,9 @@ export function useEIAData() {
           setDataLastUpdated(
             json.meta?.fetchedAt ?? new Date().toISOString()
           );
+          if (json.meta?.wtiPrice != null) {
+            setWTI(json.meta.wtiPrice, json.meta.wtiAsOf ?? null);
+          }
         }
       } catch (err) {
         console.error("Failed to fetch EIA data:", err);
@@ -54,6 +58,7 @@ export function useEIAData() {
     setDataLastUpdated,
     setIsLoadingData,
     setDataError,
+    setWTI,
   ]);
 
   return { productionData, isLoadingData, dataError };

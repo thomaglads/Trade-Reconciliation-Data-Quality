@@ -42,6 +42,8 @@ export default function AIResearchAssistant() {
   const selectedYear = useEnergyStore((s) => s.selectedYear);
   const selectedRegion = useEnergyStore((s) => s.selectedRegion);
   const dataLastUpdated = useEnergyStore((s) => s.dataLastUpdated);
+  const wtiPrice = useEnergyStore((s) => s.wtiPrice);
+  const wtiAsOf = useEnergyStore((s) => s.wtiAsOf);
   const kpis = useKPIs(CONTEXT_REGIONS);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -83,6 +85,8 @@ export default function AIResearchAssistant() {
             selectedYear,
             selectedRegion,
             dataLastUpdated,
+            currentWTIPrice: wtiPrice,
+            wtiAsOf,
             kpis,
             productionSummary,
           },

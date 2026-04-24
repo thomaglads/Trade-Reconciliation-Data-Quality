@@ -10,6 +10,7 @@ import type { KPISet } from "@/types";
 export function useKPIs(regions: string[]): KPISet[] {
   const productionData = useEnergyStore((s) => s.productionData);
   const selectedYear = useEnergyStore((s) => s.selectedYear);
+  const wtiPrice = useEnergyStore((s) => s.wtiPrice);
 
   return useMemo(() => {
     if (productionData.length === 0) return [];
@@ -18,7 +19,7 @@ export function useKPIs(regions: string[]): KPISet[] {
       const annual = aggregateToAnnual(productionData, region);
       const filled = interpolateMissing(annual);
       const { points } = generateForecast(filled, selectedYear);
-      return computeKPIs(region, points, selectedYear);
+      return computeKPIs(region, points, selectedYear, wtiPrice ?? undefined);
     });
-  }, [productionData, selectedYear, regions]);
+  }, [productionData, selectedYear, regions, wtiPrice]);
 }

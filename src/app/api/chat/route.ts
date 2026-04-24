@@ -29,18 +29,27 @@ interface ChatContext {
   selectedYear?: number;
   selectedRegion?: string | null;
   dataLastUpdated?: string | null;
+  currentWTIPrice?: number | null;
+  wtiAsOf?: string | null;
   kpis?: KPI[];
   productionSummary?: ProductionSummary[];
 }
 
 function formatContext(ctx: ChatContext): string {
   const lines: string[] = [];
-  lines.push("=== LIVE DATA (EIA, current session) ===");
+  lines.push("=== LIVE DATA (EIA + FRED, current session) ===");
   if (ctx.dataLastUpdated) lines.push(`Data fetched: ${ctx.dataLastUpdated}`);
   if (ctx.selectedYear) lines.push(`Forecast horizon year: ${ctx.selectedYear}`);
   lines.push(
     `Active region filter: ${ctx.selectedRegion ?? "none (all regions)"}`
   );
+  if (ctx.currentWTIPrice != null) {
+    lines.push(
+      `Current WTI spot (FRED DCOILWTICO): $${ctx.currentWTIPrice.toFixed(2)}/bbl${
+        ctx.wtiAsOf ? ` (as of ${ctx.wtiAsOf})` : ""
+      }`
+    );
+  }
 
   if (ctx.productionSummary?.length) {
     lines.push("\nLatest annual production by region (barrels):");
@@ -87,10 +96,15 @@ export async function POST(request: Request) {
 
     const { response, provider } = await callAI(message, systemPrompt);
 
+    // Only data-backed when context was injected AND a real provider succeeded.
+    // Fallback chain returns provider="none" when every provider fails — those
+    // responses are error prose, not grounded analysis.
+    const isDataBacked = hasContext && provider !== "none";
+
     return NextResponse.json({
       response,
       provider,
-      isDataBacked: hasContext,
+      isDataBacked,
       timestamp: new Date().toISOString(),
     });
   } catch (err) {

@@ -3,6 +3,7 @@ import {
   fetchEIAData,
   normalizeProductionData,
 } from "@/lib/api/eia-client";
+import { fetchLatestWTI } from "@/lib/api/fred-client";
 
 export async function GET(request: Request) {
   const apiKey = process.env.EIA_API_KEY;
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
     );
   }
 
+  const fredKey = process.env.FRED_API_KEY;
   const { searchParams } = new URL(request.url);
   const product = searchParams.get("product") || "crude";
 
@@ -58,6 +60,24 @@ export async function GET(request: Request) {
       product as "crude" | "natural-gas"
     );
 
+    // FRED is best-effort: a failed price fetch must not break production data.
+    let wtiPrice: number | null = null;
+    let wtiAsOf: string | null = null;
+    let wtiError: string | null = null;
+    if (fredKey) {
+      try {
+        const wti = await fetchLatestWTI(fredKey);
+        if (wti) {
+          wtiPrice = wti.price;
+          wtiAsOf = wti.date;
+        }
+      } catch (e) {
+        wtiError = e instanceof Error ? e.message : "FRED fetch failed";
+      }
+    } else {
+      wtiError = "FRED_API_KEY not configured";
+    }
+
     return NextResponse.json({
       data: normalized,
       meta: {
@@ -65,6 +85,10 @@ export async function GET(request: Request) {
         product,
         fetchedAt: new Date().toISOString(),
         count: normalized.length,
+        wtiPrice,
+        wtiAsOf,
+        wtiSource: wtiPrice != null ? "FRED DCOILWTICO" : null,
+        wtiError,
       },
     });
   } catch (err) {

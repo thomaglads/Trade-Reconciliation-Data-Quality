@@ -1,15 +1,14 @@
 import type { KPISet, ForecastPoint } from "@/types";
 
-const DEFAULT_WTI_PRICE = 75; // USD per barrel — reasonable 2024 assumption
+// Defensive fallback only — used when FRED is unreachable. Live price comes
+// from FRED DCOILWTICO via /api/market and is threaded through useKPIs.
+const FALLBACK_WTI_PRICE = 75;
 
-/**
- * Compute all KPIs for a given region from its forecast data.
- */
 export function computeKPIs(
   region: string,
   forecastPoints: ForecastPoint[],
   selectedYear: number,
-  wtiPrice: number = DEFAULT_WTI_PRICE
+  wtiPrice: number = FALLBACK_WTI_PRICE
 ): KPISet {
   const targetPoint = forecastPoints.find((p) => p.year === selectedYear);
   const prevPoint = forecastPoints.find((p) => p.year === selectedYear - 1);
@@ -24,22 +23,26 @@ export function computeKPIs(
   // Revenue potential: production × WTI price (thousand barrels × price)
   const revenuePotential = projected * wtiPrice;
 
-  // Decline rate: look at trailing 3-year trend
-  const trailingYears = forecastPoints
-    .filter(
-      (p) =>
-        p.year >= selectedYear - 3 &&
-        p.year <= selectedYear &&
-        (p.actual ?? p.forecast) != null
-    )
-    .map((p) => p.actual ?? p.forecast ?? 0);
+  // Decline rate: trailing 3-year average of YoY % change.
+  // Computes YoY% at year-2, year-1, and year (each vs. the year before),
+  // then averages. Negative = declining basin, positive = growing.
+  const valueAt = (y: number): number | null => {
+    const p = forecastPoints.find((pt) => pt.year === y);
+    return p?.actual ?? p?.forecast ?? null;
+  };
 
-  let declineRate = 0;
-  if (trailingYears.length >= 2) {
-    const first = trailingYears[0];
-    const last = trailingYears[trailingYears.length - 1];
-    declineRate = first > 0 ? ((last - first) / first) * 100 : 0;
+  const yoyValues: number[] = [];
+  for (const y of [selectedYear - 2, selectedYear - 1, selectedYear]) {
+    const cur = valueAt(y);
+    const prev = valueAt(y - 1);
+    if (cur != null && prev != null && prev > 0) {
+      yoyValues.push(((cur - prev) / prev) * 100);
+    }
   }
+  const declineRate =
+    yoyValues.length > 0
+      ? yoyValues.reduce((s, v) => s + v, 0) / yoyValues.length
+      : 0;
 
   return {
     region,
