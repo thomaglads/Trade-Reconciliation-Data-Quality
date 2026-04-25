@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BrainCircuit, Send, Sparkles, Database, ArrowRight } from "lucide-react";
+import DOMPurify from "isomorphic-dompurify";
 import { useEnergyStore } from "@/stores/useEnergyStore";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useKPIs } from "@/hooks/useKPIs";
@@ -95,6 +96,12 @@ export default function AIResearchAssistant() {
       });
       const data = await res.json();
       let content = data.response ?? "AI provider not configured.";
+
+      // Sanitize AI response to prevent XSS
+      content = DOMPurify.sanitize(content, {
+        ALLOWED_TAGS: ["b", "i", "em", "strong", "ul", "li", "ol", "p", "br", "span"],
+        ALLOWED_ATTR: ["class"],
+      });
 
       // Parse actions
       const actionMatch = content.match(/\[ACTION:FILTER_REGION:(.+?)\]/);

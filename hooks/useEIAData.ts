@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useEnergyStore } from "@/stores/useEnergyStore";
 
-// Module-level guard so multiple components mounting useEIAData in parallel
-// (and StrictMode's double-invoke in dev) don't fire duplicate fetches.
-// Reset on error so user can retry; never reset on success (data is cached in
-// the Zustand store).
-let fetchInFlight = false;
+// Module-level flag to prevent duplicate fetches from StrictMode double-invoke.
+// Lives outside React so it persists across re-renders.
+let moduleFetchInFlight = false;
 
 export function useEIAData() {
   const productionData = useEnergyStore((s) => s.productionData);
@@ -20,20 +18,38 @@ export function useEIAData() {
   const setWTI = useEnergyStore((s) => s.setWTI);
   const refreshTrigger = useEnergyStore((s) => s.refreshTrigger);
 
+  // Per-component ref: prevents this specific instance from re-fetching while in-flight.
+  // Unlike module-level flag, each component gets its own ref.
+  const selfInFlightRef = useRef(false);
+
   useEffect(() => {
-    if (productionData.length > 0 || fetchInFlight) return;
-    fetchInFlight = true;
+    // Already have data or already fetching — skip
+    if (productionData.length > 0) return;
+    if (selfInFlightRef.current) return;
+
+    selfInFlightRef.current = true;
+    moduleFetchInFlight = true;
+
+    let cancelled = false;
 
     (async () => {
       setIsLoadingData(true);
       setDataError(null);
+
       try {
         const res = await fetch("/api/market?product=crude");
+
+        if (cancelled) return;
+
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
           throw new Error(body.error || `API returned ${res.status}`);
         }
+
         const json = await res.json();
+
+        if (cancelled) return;
+
         if (json.data) {
           setProductionData(json.data);
           setDataLastUpdated(
@@ -44,16 +60,24 @@ export function useEIAData() {
           }
         }
       } catch (err) {
+        if (cancelled) return;
         console.error("Failed to fetch EIA data:", err);
         setDataError(
           err instanceof Error ? err.message : "Unknown error fetching data"
         );
-        fetchInFlight = false;
       } finally {
-        setIsLoadingData(false);
-        fetchInFlight = false;
+        if (!cancelled) {
+          setIsLoadingData(false);
+        }
+        selfInFlightRef.current = false;
+        moduleFetchInFlight = false;
       }
     })();
+
+    return () => {
+      cancelled = true;
+      selfInFlightRef.current = false;
+    };
   }, [
     productionData.length,
     refreshTrigger,

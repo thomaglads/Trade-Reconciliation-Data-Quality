@@ -24,6 +24,7 @@ import {
   LEGEND_PROPS,
 } from "@/lib/charts/theme";
 import { DataLoading, DataError } from "@/components/shared/LoadingSpinner";
+import { ChartErrorBoundary } from "@/components/shared/ErrorBoundary";
 
 const TOP_REGIONS = [
   "Texas",
@@ -191,7 +192,8 @@ export default function ProductionOverview() {
         <h2 className="chart-title mb-5">
           Annual Crude Oil Production by State
         </h2>
-        <ResponsiveContainer width="100%" height={440}>
+        <ChartErrorBoundary>
+          <ResponsiveContainer width="100%" height={440}>
           <AreaChart data={chartData} margin={{ top: 10, right: 20, bottom: 12, left: 0 }}>
             <defs>
               {activeRegions.map((region) => (
@@ -237,7 +239,8 @@ export default function ProductionOverview() {
               />
             ))}
           </AreaChart>
-        </ResponsiveContainer>
+          </ResponsiveContainer>
+        </ChartErrorBoundary>
       </div>
     </div>
   );
