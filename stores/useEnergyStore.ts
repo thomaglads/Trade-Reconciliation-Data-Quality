@@ -50,6 +50,10 @@ interface EnergyState {
   chatMessages: ChatMessage[];
   addChatMessage: (msg: ChatMessage) => void;
   clearChat: () => void;
+
+  // Manual refresh trigger
+  refreshTrigger: number;
+  triggerRefresh: () => void;
 }
 
 export const useEnergyStore = create<EnergyState>((set) => ({
@@ -98,4 +102,7 @@ export const useEnergyStore = create<EnergyState>((set) => ({
   addChatMessage: (msg) =>
     set((s) => ({ chatMessages: [...s.chatMessages, msg] })),
   clearChat: () => set({ chatMessages: [] }),
+
+  refreshTrigger: 0,
+  triggerRefresh: () => set((s) => ({ refreshTrigger: s.refreshTrigger + 1 })),
 }));

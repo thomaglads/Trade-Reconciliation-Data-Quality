@@ -18,6 +18,7 @@ export function useEIAData() {
   const dataError = useEnergyStore((s) => s.dataError);
   const setDataError = useEnergyStore((s) => s.setDataError);
   const setWTI = useEnergyStore((s) => s.setWTI);
+  const refreshTrigger = useEnergyStore((s) => s.refreshTrigger);
 
   useEffect(() => {
     if (productionData.length > 0 || fetchInFlight) return;
@@ -50,10 +51,12 @@ export function useEIAData() {
         fetchInFlight = false;
       } finally {
         setIsLoadingData(false);
+        fetchInFlight = false;
       }
     })();
   }, [
     productionData.length,
+    refreshTrigger,
     setProductionData,
     setDataLastUpdated,
     setIsLoadingData,

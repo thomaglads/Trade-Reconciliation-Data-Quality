@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { TrendingUp, TrendingDown, Crown, Activity } from "lucide-react";
+import { TrendingUp, TrendingDown, Crown, Activity, RefreshCw } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useEnergyStore } from "@/stores/useEnergyStore";
 import { stateColor, formatKMB } from "@/lib/charts/theme";
@@ -38,6 +38,8 @@ export default function ProductionOverview() {
   const { isLoadingData, dataError } = useEIAData();
   const productionData = useEnergyStore((s) => s.productionData);
   const dataLastUpdated = useEnergyStore((s) => s.dataLastUpdated);
+  const triggerRefresh = useEnergyStore((s) => s.triggerRefresh);
+  const refreshTrigger = useEnergyStore((s) => s.refreshTrigger);
   const [activeRegions, setActiveRegions] = useState<string[]>(TOP_REGIONS);
 
   const chartData = useMemo(() => {
@@ -84,6 +86,11 @@ export default function ProductionOverview() {
     setActiveRegions((prev) =>
       prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region]
     );
+  };
+
+  const handleRefresh = () => {
+    useEnergyStore.getState().setProductionData([]);
+    triggerRefresh();
   };
 
   if (dataError) return <DataError error={dataError} />;
@@ -162,10 +169,19 @@ export default function ProductionOverview() {
         </div>
 
         {dataLastUpdated && (
-          <div className="flex items-center gap-2 text-[10px] text-text-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-green animate-subtle-glow" />
-            EIA Open Data &middot;{" "}
-            {new Date(dataLastUpdated).toLocaleDateString()}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleRefresh}
+              disabled={isLoadingData}
+              className="flex items-center gap-1.5 rounded-md border border-border bg-bg-card px-2.5 py-1 text-[11px] text-text-secondary transition-all hover:border-accent-amber hover:text-accent-amber disabled:opacity-50"
+            >
+              <RefreshCw size={11} className={isLoadingData ? "animate-spin" : ""} />
+              Refresh
+            </button>
+            <div className="flex items-center gap-2 text-[10px] text-text-secondary">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-green animate-subtle-glow" />
+              EIA Open Data · Last updated {new Date(dataLastUpdated).toLocaleString()}
+            </div>
           </div>
         )}
       </div>
