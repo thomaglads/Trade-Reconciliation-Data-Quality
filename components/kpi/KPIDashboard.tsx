@@ -34,6 +34,7 @@ import {
 } from "@/lib/charts/theme";
 import { DataLoading, DataError } from "@/components/shared/LoadingSpinner";
 import DataVerification from "./DataVerification";
+import SensitivityAnalysis from "./SensitivityAnalysis";
 
 const KPI_REGIONS = [
   "Texas",
@@ -255,6 +256,9 @@ export default function KPIDashboard() {
           </table>
         </div>
       </div>
+
+      {/* Sensitivity Analysis */}
+      <SensitivityAnalysis />
     </div>
   );
 }
