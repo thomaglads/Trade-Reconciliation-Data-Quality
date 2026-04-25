@@ -192,11 +192,11 @@ See `docs/kpi_definitions.md` for full calculation logic and edge cases.
 
 | Phase | Day(s) | Goals | Status |
 |-------|--------|-------|--------|
-| **1 — Foundation + Core Build** | Day 1 (Apr 22) | Next.js scaffold, Zustand store, EIA API route + client, forecasting engine (OLS regression, preprocessor, confidence bands), KPI calculation engine, all 5 tab components with Recharts charts, Midnight Tech UI redesign, error handling with DataError component | **DONE** |
-| **2 — Live Data + AI** | Day 2 (Apr 23) | Add EIA API key, test live data flow end-to-end. Wire AI chat with Groq/Gemini/Cohere fallback chain. Test all tabs with real production data. Fix data normalization issues. | |
-| **3 — Map + Tier 2** | Day 3 (Apr 24) | React-Leaflet choropleth for Map View tab. Data provenance badges. CSV export. Consistency Score KPI. Sensitivity analysis if time allows. | |
-| **4 — Docs + Polish** | Day 4 (Apr 25) | Write architecture.md, fill reflection.md. Polish responsive layout. Final testing across all tabs. Deploy to Vercel. | |
-| **5 — Ship** | Day 5 (Apr 26) | Test live Vercel URL. Record 5-min walkthrough video. Update README with live URL. Final commit cleanup. Submission. | |
+| **1 — Foundation + Core Build** | Day 1 (Apr 22) | Next.js scaffold, Zustand store, EIA API route + client, forecasting engine (OLS regression, preprocessor, confidence bands), KPI calculation engine, all tab components with Recharts charts, dark UI, error handling with DataError component | **DONE** |
+| **2 — Live Data + AI** | Day 2 (Apr 23) | Wire EIA + FRED keys, full live data flow end-to-end. Built Groq → Gemini → Cohere fallback chain. Tested all tabs against real production data. Fixed `area-name` normalization and StrictMode double-fetch bug. | **DONE** |
+| **3 — Map + Tier 2** | Day 3 (Apr 24) | React-Leaflet map across 15 states with click-to-filter. Well Economics calculator (Arps + NPV + IRR + payback) with regional type-curve defaults pre-filled from map. Consistency Score KPI. DataVerification panel showing raw EIA → regression → forecast trace. | **DONE** |
+| **4 — Docs + Polish** | Day 4 (Apr 25) | architecture.md, kpi_definitions.md, reflection.md, walkthrough.md written. Live FRED WTI feed wired into Revenue KPI. Few-shot examples added to AI system prompt to make filter-action emission reliable. | **DONE** |
+| **5 — Ship** | Day 5 (Apr 26) | EIA units bug fix (×1000 to convert MBBL → bbl). Map overlay toggle (4 metrics). Relative Performance Index KPI. Refresh button + cached JSON fallback. Stub-file cleanup. Repo restructure. README rewrite. Final Vercel deploy. Walkthrough video. | **DONE** |
 
 ---
 
@@ -208,9 +208,9 @@ See `docs/kpi_definitions.md` for full calculation logic and edge cases.
 3. Live data refresh button — static fetch on page mount is adequate
 
 **Cut middle:**
-4. Consistency Score KPI — data is available but UI not yet built
-5. Basin-level GeoJSON boundaries — state-level cards are informative enough
-6. AI context injection from store — chat works without it, just less grounded
+4. ~~Consistency Score KPI~~ — **shipped** (CV-based 0–100, in KPI Dashboard)
+5. Basin-level GeoJSON boundaries — state-level markers + overlay toggle are informative enough
+6. ~~AI context injection from store~~ — **shipped** (KPIs, production summary, WTI, region all injected per message)
 
 **Cut last (protect these at all costs):**
 7. KPI Dashboard with 4 KPIs — core differentiator, all Tier 2 custom KPIs

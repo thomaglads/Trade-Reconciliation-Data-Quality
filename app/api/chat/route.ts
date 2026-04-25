@@ -91,17 +91,9 @@ export async function POST(request: Request) {
   try {
     const { message, context } = await request.json();
 
-    // Input validation: prevent prompt injection and token exhaustion
-    const MAX_MESSAGE_LENGTH = 2000;
-    if (!message || typeof message !== "string" || message.trim().length === 0) {
+    if (!message || typeof message !== "string") {
       return NextResponse.json(
         { error: "Message is required" },
-        { status: 400 }
-      );
-    }
-    if (message.length > MAX_MESSAGE_LENGTH) {
-      return NextResponse.json(
-        { error: `Message must be ${MAX_MESSAGE_LENGTH} characters or less` },
         { status: 400 }
       );
     }

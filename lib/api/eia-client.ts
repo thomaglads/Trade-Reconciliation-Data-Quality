@@ -81,6 +81,12 @@ function normalizeRegionName(raw: string): string {
   return EIA_AREA_TO_REGION[raw] ?? raw;
 }
 
+// EIA returns crude oil production in `units: "MBBL"` (thousand barrels).
+// We scale by 1000 here so every downstream consumer (charts, KPIs, revenue)
+// operates in barrels and dollars — single source of truth for units.
+// We also filter out the per-day rate series ("MBBL/D") so the same query
+// doesn't double-count the annual total + the daily rate as if they were
+// independent regions.
 export function normalizeProductionData(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   raw: any,
@@ -90,13 +96,25 @@ export function normalizeProductionData(
   return items
     .filter(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (d: any) => d.value != null && d.period != null
+      (d: any) => {
+        if (d.value == null || d.period == null) return false;
+        const u = String(d.units ?? "").toUpperCase();
+        // Drop daily-rate series; keep annual totals.
+        if (u.endsWith("/D")) return false;
+        return true;
+      }
     )
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .map((d: any) => ({
-      date: d.period,
-      value: Number(d.value),
-      region: normalizeRegionName(d["area-name"] ?? d.areaName ?? ""),
-      product,
-    }));
+    .map((d: any) => {
+      const u = String(d.units ?? "").toUpperCase();
+      // MBBL = thousand barrels; MMCF = million cubic feet (gas).
+      // Scale to base units (bbl / cf) so KPI math is unit-correct.
+      const scale = u === "MBBL" ? 1000 : u === "MMCF" ? 1_000_000 : 1;
+      return {
+        date: d.period,
+        value: Number(d.value) * scale,
+        region: normalizeRegionName(d["area-name"] ?? d.areaName ?? ""),
+        product,
+      };
+    });
 }

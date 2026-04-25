@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { MapPin, TrendingUp, TrendingDown, X } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
@@ -8,6 +8,7 @@ import { useKPIs } from "@/hooks/useKPIs";
 import { useEnergyStore } from "@/stores/useEnergyStore";
 import { REGION_COLORS } from "@/lib/geo/regions";
 import { DataLoading, DataError } from "@/components/shared/LoadingSpinner";
+import MetricToggle, { type MapMetric } from "./MetricToggle";
 import type { MapState } from "./LeafletMap";
 
 const LeafletMap = dynamic(() => import("./LeafletMap"), {
@@ -25,6 +26,7 @@ const MAP_REGIONS = [
 ];
 
 function formatNum(n: number): string {
+  if (Math.abs(n) >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
   if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return n.toFixed(0);
@@ -37,8 +39,9 @@ export default function GeographicMap() {
   const setSelectedRegion = useEnergyStore((s) => s.setSelectedRegion);
   const setActiveTab = useEnergyStore((s) => s.setActiveTab);
   const kpis = useKPIs(MAP_REGIONS);
+  const [metric, setMetric] = useState<MapMetric>("production");
 
-  const [states, setStates] = useState<MapState[]>([]);
+  const [rawStates, setRawStates] = useState<MapState[]>([]);
   const [mapError, setMapError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export default function GeographicMap() {
         return r.json();
       })
       .then((j) => {
-        if (!cancelled) setStates(j.data ?? []);
+        if (!cancelled) setRawStates(j.data ?? []);
       })
       .catch((e) => {
         if (!cancelled) setMapError(e.message);
@@ -58,6 +61,21 @@ export default function GeographicMap() {
       cancelled = true;
     };
   }, []);
+
+  // Merge KPI values onto the geographic markers so the overlay toggle has
+  // growth / decline / consistency data to color by.
+  const states = useMemo<MapState[]>(() => {
+    const kpiByRegion = new Map(kpis.map((k) => [k.region, k]));
+    return rawStates.map((s) => {
+      const k = kpiByRegion.get(s.name);
+      return {
+        ...s,
+        growth: k?.growthRate,
+        decline: k?.declineRate,
+        consistency: k?.consistencyScore,
+      };
+    });
+  }, [rawStates, kpis]);
 
   if (dataError) return <DataError error={dataError} />;
   if (isLoadingData) return <DataLoading message="Loading geographic data..." />;
@@ -111,10 +129,7 @@ export default function GeographicMap() {
         <div className="lg:col-span-2 glass-card p-6">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="chart-title">U.S. Production Regions</h3>
-            <div className="flex items-center gap-2 text-[10px] text-text-secondary">
-              <MapPin size={10} className="text-accent-amber" />
-              {states.length} states · marker size = production volume
-            </div>
+            <MetricToggle value={metric} onChange={setMetric} />
           </div>
 
           <div className="relative h-[500px] overflow-hidden rounded-xl border border-border bg-bg-deep">
@@ -127,11 +142,13 @@ export default function GeographicMap() {
                 states={states}
                 selectedRegion={selectedRegion}
                 onSelect={handleSelect}
+                metric={metric}
               />
             )}
           </div>
-          <p className="mt-3 text-center text-[10px] text-text-secondary">
-            Click a marker to filter Forecasting & KPI tabs to that region
+          <p className="mt-3 flex items-center justify-center gap-2 text-[10px] text-text-secondary">
+            <MapPin size={10} className="text-accent-amber" />
+            {states.length} states · marker size = production · color = {metric} · click to filter
           </p>
         </div>
 

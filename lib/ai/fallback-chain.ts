@@ -96,14 +96,7 @@ export async function callAI(
         continue;
       }
 
-      // Limit response size to prevent memory exhaustion
-      const MAX_RESPONSE_SIZE = 50_000; // 50KB max
-      const rawText = await res.text();
-      if (rawText.length > MAX_RESPONSE_SIZE) {
-        errors.push(`${provider.name}: response too large (${rawText.length} bytes)`);
-        continue;
-      }
-      const data = JSON.parse(rawText);
+      const data = await res.json();
       const response = provider.extractResponse(data);
 
       if (response) {

@@ -52,6 +52,10 @@ export interface KPISet {
   revenuePotential: number;    // USD
   declineRate: number;         // percentage (negative = declining)
   consistencyScore: number;    // 0-100 (reliability of production)
+  // Filled in by useKPIs() after all regions are computed (percentile rank).
+  relativeRank?: number;       // 1-based rank by projectedProduction (1 = highest)
+  relativeOf?: number;         // total regions in the cohort
+  relativePercentile?: number; // top X% (e.g. 20 = top 20%)
 }
 
 // ── AI / Chat ───────────────────────────────────────────────────────

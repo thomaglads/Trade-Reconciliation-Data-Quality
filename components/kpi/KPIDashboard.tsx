@@ -14,10 +14,9 @@ import {
 import {
   Activity,
   TrendingUp,
-  DollarSign,
   TrendingDown,
   Gauge,
-  Download,
+  Trophy,
 } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useKPIs } from "@/hooks/useKPIs";
@@ -34,7 +33,6 @@ import {
 } from "@/lib/charts/theme";
 import { DataLoading, DataError } from "@/components/shared/LoadingSpinner";
 import DataVerification from "./DataVerification";
-import SensitivityAnalysis from "./SensitivityAnalysis";
 
 const KPI_REGIONS = [
   "Texas",
@@ -72,7 +70,23 @@ export default function KPIDashboard() {
       declining.reduce((s, k) => s + k.declineRate, 0) / (declining.length || 1);
     const avgConsistency =
       kpis.reduce((s, k) => s + k.consistencyScore, 0) / kpis.length;
-    return { totalProd, avgGrowth, totalRev, avgDecline, avgConsistency };
+
+    // Relative Performance: best-ranked region in the active cohort.
+    const ranked = [...kpis].sort(
+      (a, b) => (a.relativeRank ?? 999) - (b.relativeRank ?? 999)
+    );
+    const top = ranked[0];
+    return {
+      totalProd,
+      avgGrowth,
+      totalRev,
+      avgDecline,
+      avgConsistency,
+      topRegion: top?.region ?? null,
+      topRank: top?.relativeRank ?? null,
+      topRankOf: top?.relativeOf ?? null,
+      topPercentile: top?.relativePercentile ?? null,
+    };
   }, [kpis]);
 
   if (dataError) return <DataError error={dataError} />;
@@ -80,16 +94,6 @@ export default function KPIDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-end">
-        <button
-          onClick={() => window.open("/api/export/excel", "_blank")}
-          className="flex items-center gap-2 rounded-md border border-accent-amber/40 bg-accent-amber/10 px-3 py-1.5 text-[11px] font-semibold text-accent-amber transition-all hover:border-accent-amber hover:bg-accent-amber/20"
-        >
-          <Download size={12} />
-          Export Excel
-        </button>
-      </div>
-
       {selectedRegion && (
         <div className="flex items-center gap-3 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-4 py-2.5">
           <span className="text-sm text-text-secondary">
@@ -110,7 +114,7 @@ export default function KPIDashboard() {
 
       {/* KPI Cards */}
       {totals && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <KPICard
             icon={<Activity size={14} />}
             label="Projected Production"
@@ -142,6 +146,28 @@ export default function KPIDashboard() {
             unit="3yr trailing"
             subtitle="Declining basins"
             tone={totals.avgDecline < -5 ? "red" : "amber"}
+          />
+          <KPICard
+            icon={<Trophy size={14} />}
+            label="Relative Performance"
+            value={
+              totals.topRank != null && totals.topRankOf != null
+                ? `#${totals.topRank} of ${totals.topRankOf}`
+                : "—"
+            }
+            unit={
+              totals.topPercentile != null
+                ? `top ${totals.topPercentile}%`
+                : "rank"
+            }
+            subtitle={`Leader: ${totals.topRegion ?? "—"}`}
+            tone={
+              totals.topPercentile != null && totals.topPercentile <= 20
+                ? "green"
+                : totals.topPercentile != null && totals.topPercentile <= 50
+                ? "amber"
+                : "red"
+            }
           />
         </div>
       )}
@@ -256,9 +282,6 @@ export default function KPIDashboard() {
           </table>
         </div>
       </div>
-
-      {/* Sensitivity Analysis */}
-      <SensitivityAnalysis />
     </div>
   );
 }

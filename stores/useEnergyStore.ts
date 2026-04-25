@@ -32,6 +32,8 @@ interface EnergyState {
   setIsLoadingData: (v: boolean) => void;
   dataError: string | null;
   setDataError: (err: string | null) => void;
+  isStaleFallback: boolean;
+  setIsStaleFallback: (v: boolean) => void;
 
   // FRED WTI price (live, $/bbl)
   wtiPrice: number | null;
@@ -50,10 +52,6 @@ interface EnergyState {
   chatMessages: ChatMessage[];
   addChatMessage: (msg: ChatMessage) => void;
   clearChat: () => void;
-
-  // Manual refresh trigger
-  refreshTrigger: number;
-  triggerRefresh: () => void;
 }
 
 export const useEnergyStore = create<EnergyState>((set) => ({
@@ -84,6 +82,8 @@ export const useEnergyStore = create<EnergyState>((set) => ({
   setIsLoadingData: (v) => set({ isLoadingData: v }),
   dataError: null,
   setDataError: (err) => set({ dataError: err }),
+  isStaleFallback: false,
+  setIsStaleFallback: (v) => set({ isStaleFallback: v }),
 
   wtiPrice: null,
   wtiAsOf: null,
@@ -102,7 +102,4 @@ export const useEnergyStore = create<EnergyState>((set) => ({
   addChatMessage: (msg) =>
     set((s) => ({ chatMessages: [...s.chatMessages, msg] })),
   clearChat: () => set({ chatMessages: [] }),
-
-  refreshTrigger: 0,
-  triggerRefresh: () => set((s) => ({ refreshTrigger: s.refreshTrigger + 1 })),
 }));

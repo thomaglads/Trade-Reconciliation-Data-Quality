@@ -1,5 +1,5 @@
 {
-  "name": "energy-intelligence-system-thomaglads",
+  "name": "energy-intelligence-system",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,9 +15,6 @@
   "dependencies": {
     "@opennextjs/cloudflare": "^1.19.4",
     "@types/leaflet": "^1.9.21",
-    "anthropic": "^0.0.0",
-    "exceljs": "^4.4.0",
-    "isomorphic-dompurify": "^3.10.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.8.0",
     "next": "16.2.4",
