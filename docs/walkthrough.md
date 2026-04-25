@@ -1,6 +1,6 @@
 # Walkthrough Video
 
-**Live URL:** https://energy-intelligence-system-nine.vercel.app
+**Live URL:** https://energy-intelligence-system-thomaglads.this-thoma.workers.dev
 
 **Video Link:** https://www.loom.com/share/PLACEHOLDER-REPLACE-BEFORE-SUBMISSION
 

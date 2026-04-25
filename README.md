@@ -10,7 +10,7 @@ A decision-support tool for business development analysts: forecasts regional cr
 
 | | |
 |---|---|
-| **Live URL** | https://energy-intelligence-system-nine.vercel.app |
+| **Live URL** | https://energy-intelligence-system-thomaglads.this-thoma.workers.dev |
 | **Walkthrough Video (5 min)** | See [`docs/walkthrough.md`](docs/walkthrough.md) |
 | **Documentation** | [Architecture](docs/architecture.md) · [KPI Definitions](docs/kpi_definitions.md) · [Reflection](docs/reflection.md) · [Planning](planning/PLANNING.md) |
 
