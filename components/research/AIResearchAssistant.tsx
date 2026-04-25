@@ -62,6 +62,17 @@ export default function AIResearchAssistant() {
     setInput("");
     setIsLoading(true);
 
+    const triggerPhraseMatch = text.trim().match(/^(show me|filter to|switch to|what about)\s+(.+)$/i);
+    if (triggerPhraseMatch) {
+      const potentialRegion = triggerPhraseMatch[2].split(/\s/)[0];
+      const matchedRegion = CONTEXT_REGIONS.find(
+        (r) => potentialRegion.toLowerCase() === r.toLowerCase()
+      );
+      if (matchedRegion) {
+        setSelectedRegion(matchedRegion);
+      }
+    }
+
     try {
       const productionSummary = CONTEXT_REGIONS.map((r) => {
         const latest = productionData

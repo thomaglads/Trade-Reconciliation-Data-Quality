@@ -14,9 +14,9 @@ import {
 import {
   Activity,
   TrendingUp,
-  DollarSign,
   TrendingDown,
   Gauge,
+  Trophy,
 } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useKPIs } from "@/hooks/useKPIs";
@@ -70,7 +70,23 @@ export default function KPIDashboard() {
       declining.reduce((s, k) => s + k.declineRate, 0) / (declining.length || 1);
     const avgConsistency =
       kpis.reduce((s, k) => s + k.consistencyScore, 0) / kpis.length;
-    return { totalProd, avgGrowth, totalRev, avgDecline, avgConsistency };
+
+    // Relative Performance: best-ranked region in the active cohort.
+    const ranked = [...kpis].sort(
+      (a, b) => (a.relativeRank ?? 999) - (b.relativeRank ?? 999)
+    );
+    const top = ranked[0];
+    return {
+      totalProd,
+      avgGrowth,
+      totalRev,
+      avgDecline,
+      avgConsistency,
+      topRegion: top?.region ?? null,
+      topRank: top?.relativeRank ?? null,
+      topRankOf: top?.relativeOf ?? null,
+      topPercentile: top?.relativePercentile ?? null,
+    };
   }, [kpis]);
 
   if (dataError) return <DataError error={dataError} />;
@@ -98,7 +114,7 @@ export default function KPIDashboard() {
 
       {/* KPI Cards */}
       {totals && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <KPICard
             icon={<Activity size={14} />}
             label="Projected Production"
@@ -130,6 +146,28 @@ export default function KPIDashboard() {
             unit="3yr trailing"
             subtitle="Declining basins"
             tone={totals.avgDecline < -5 ? "red" : "amber"}
+          />
+          <KPICard
+            icon={<Trophy size={14} />}
+            label="Relative Performance"
+            value={
+              totals.topRank != null && totals.topRankOf != null
+                ? `#${totals.topRank} of ${totals.topRankOf}`
+                : "—"
+            }
+            unit={
+              totals.topPercentile != null
+                ? `top ${totals.topPercentile}%`
+                : "rank"
+            }
+            subtitle={`Leader: ${totals.topRegion ?? "—"}`}
+            tone={
+              totals.topPercentile != null && totals.topPercentile <= 20
+                ? "green"
+                : totals.topPercentile != null && totals.topPercentile <= 50
+                ? "amber"
+                : "red"
+            }
           />
         </div>
       )}

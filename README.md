@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Energy Intelligence System
 
-## Getting Started
+**CDF Energy AI Hackathon — U.S. Oil & Gas Production Analysis**
 
-First, run the development server:
+A decision-support tool for business development analysts: forecasts regional crude oil production, surfaces investment KPIs, and grounds an AI research assistant in live EIA data.
+
+---
+
+## 🚀 Live Submission
+
+| | |
+|---|---|
+| **Live URL** | https://energy-intelligence-system-nine.vercel.app |
+| **Walkthrough Video (5 min)** | See [`docs/walkthrough.md`](docs/walkthrough.md) |
+| **Documentation** | [Architecture](docs/architecture.md) · [KPI Definitions](docs/kpi_definitions.md) · [Reflection](docs/reflection.md) · [Planning](planning/PLANNING.md) |
+
+---
+
+## What's in the box
+
+Six tabs, one shared state store, every number traceable to a public API:
+
+1. **Production Overview** — stacked area chart of EIA crude production across 15 states, with refresh button + cached fallback for graceful degradation.
+2. **KPI Dashboard** — 5 dynamic KPIs (Projected Production, Growth Rate, Revenue Potential, Decline Rate, Consistency Score) plus Relative Performance Index, plus a `DataVerification` panel showing raw EIA → regression → forecast for every region.
+3. **Map View** — interactive React-Leaflet map with 4 toggleable overlays (production / growth / decline / consistency). Clicking a state filters the KPI and Forecasting tabs and pre-fills the Well Economics calculator with regionally appropriate type-curve defaults.
+4. **Well Economics** — Arps exponential decline, EUR, NPV @ 10%, IRR via Newton-Raphson, payback. Client-side, instant updates.
+5. **AI Research Assistant** — Groq → Gemini → Cohere fallback chain. Every prompt is augmented server-side with the live KPIs, production summary, WTI price, and active region. Outputs are flagged data-backed vs inference. The agent emits filter actions parseable by the UI (`[ACTION:FILTER_REGION:Texas]`).
+6. **Data Explorer / Forecasting Engine** — global year selector (2010–2035) drives an OLS linear regression with R², slope, and ±1σ confidence band. Weak-fit warning when R² < 0.3.
+
+---
+
+## Tech Stack & Why
+
+| Layer | Choice | Rationale |
+|---|---|---|
+| Framework | Next.js 16 (App Router) | Server-side API proxies hide all keys (EIA, FRED, AI providers) from the browser |
+| Language | TypeScript | Type-safe financial math — IRR/NPV/EUR units cannot silently flip sign |
+| State | Zustand | Single shared store for cross-tab data flow (map click → KPI + Forecasting + Economics filters) |
+| Charts | Recharts | Composable React-native charts; same primitives drive every visualization |
+| Map | React-Leaflet | Free, no API token, GeoJSON-ready |
+| Stats | simple-statistics | OLS regression + R² + std error in ~8 KB |
+| AI | Groq · Gemini · Cohere fallback | Free-tier reliability — if one rate-limits the chat keeps working |
+
+Full rationale: [`docs/architecture.md`](docs/architecture.md).
+
+---
+
+## Data Sources
+
+| Source | Endpoint | Use |
+|---|---|---|
+| EIA Open Data | `petroleum/crd/crpdn` | Annual crude oil production by state (2000–present) |
+| FRED | `DCOILWTICO` | Live WTI spot price for revenue calculations |
+
+**Units note:** EIA returns crude production in `MBBL` (thousand barrels). The normalizer multiplies by 1000 so all downstream code (charts, KPIs, revenue) operates in barrels and dollars consistently.
+
+---
+
+## Run Locally
 
 ```bash
+# 1. Install
+npm install
+
+# 2. Add API keys
+cp .env.example .env.local
+# fill in EIA_API_KEY, FRED_API_KEY, and at least one of GROQ/GEMINI/COHERE
+
+# 3. Dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# → http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Get keys (all free):
+- EIA: https://www.eia.gov/opendata/register.php
+- FRED: https://fred.stlouisfed.org/docs/api/api_key.html
+- Groq: https://console.groq.com (recommended primary)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## AI Tools Used
 
-## Learn More
+Per hackathon Rule #1 ("Use any AI coding tools. Document your usage in your README."):
 
-To learn more about Next.js, take a look at the following resources:
+- **Claude Code (Sonnet/Opus)** — primary engineering collaborator. Scaffolded the OLS forecasting engine, Arps decline curve, Newton-Raphson IRR solver, and the three-provider AI fallback chain. Drove the data-verification panel, the map overlay toggle, and the EIA units fix.
+- **Groq (LLaMA 3.3 70B)**, **Google Gemini 2.0 Flash**, **Cohere Command-R+** — runtime AI providers powering the Research Assistant via the fallback chain.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The biggest force-multiplier was using Claude to keep the financial math honest — having a second pair of eyes on IRR sign conventions and decline-rate units saved several silent-error classes that the UI alone could not surface.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Submission Checklist
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [x] Code committed and pushed to `main`
+- [x] Documentation: data sources, forecasting approach, KPI definitions, system design, key insights — all under [`docs/`](docs/)
+- [x] Live deployment URL (above) — functional at the deadline
+- [x] 5-minute walkthrough video — linked in [`docs/walkthrough.md`](docs/walkthrough.md)
+- [x] Tier 1 — Data Collection, Data Preparation, Forecasting Engine, Core KPI, System Interface, AI Integration, Documentation
+- [x] Tier 1 (scope update) — Geographic Visualization (with overlay toggle), Conversational AI Agent
+- [x] Tier 2 — Custom KPIs (5 + Relative Performance Index), Data Provenance, Live Data Refresh
+- [x] Tier 2 (scope update) — Well Economics Calculator (integrated with map)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## License
+
+Submitted for the CDF Energy AI Hackathon. Public data sources only (EIA, FRED).

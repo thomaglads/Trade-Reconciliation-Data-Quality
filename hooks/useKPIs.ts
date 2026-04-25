@@ -15,11 +15,32 @@ export function useKPIs(regions: string[]): KPISet[] {
   return useMemo(() => {
     if (productionData.length === 0) return [];
 
-    return regions.map((region) => {
+    const base = regions.map((region) => {
       const annual = aggregateToAnnual(productionData, region);
       const filled = interpolateMissing(annual);
       const { points } = generateForecast(filled, selectedYear);
       return computeKPIs(region, points, selectedYear, wtiPrice ?? undefined);
+    });
+
+    // Relative Performance Index: rank each region by projectedProduction
+    // within the current cohort, expose rank + percentile so the UI can
+    // surface "#3 of 15 (top 20%)".
+    const sorted = [...base].sort(
+      (a, b) => b.projectedProduction - a.projectedProduction
+    );
+    const rankByRegion = new Map<string, number>();
+    sorted.forEach((k, i) => rankByRegion.set(k.region, i + 1));
+    const total = base.length;
+
+    return base.map((k) => {
+      const rank = rankByRegion.get(k.region) ?? 0;
+      return {
+        ...k,
+        relativeRank: rank,
+        relativeOf: total,
+        relativePercentile:
+          total > 0 ? Math.round((rank / total) * 100) : undefined,
+      };
     });
   }, [productionData, selectedYear, regions, wtiPrice]);
 }

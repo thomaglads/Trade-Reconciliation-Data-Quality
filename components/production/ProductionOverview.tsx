@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { TrendingUp, TrendingDown, Crown, Activity } from "lucide-react";
+import { TrendingUp, TrendingDown, Crown, Activity, RefreshCw, AlertCircle } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useEnergyStore } from "@/stores/useEnergyStore";
 import { stateColor, formatKMB } from "@/lib/charts/theme";
@@ -35,7 +35,7 @@ const TOP_REGIONS = [
 ];
 
 export default function ProductionOverview() {
-  const { isLoadingData, dataError } = useEIAData();
+  const { isLoadingData, dataError, refresh, isStaleFallback } = useEIAData();
   const productionData = useEnergyStore((s) => s.productionData);
   const dataLastUpdated = useEnergyStore((s) => s.dataLastUpdated);
   const [activeRegions, setActiveRegions] = useState<string[]>(TOP_REGIONS);
@@ -91,6 +91,28 @@ export default function ProductionOverview() {
 
   return (
     <div className="space-y-6">
+      {isStaleFallback && (
+        <div className="flex items-center gap-3 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-4 py-2.5">
+          <AlertCircle size={14} className="text-accent-amber" />
+          <span className="text-sm text-text-secondary">
+            Live EIA API unreachable — showing cached snapshot from{" "}
+            <span className="font-mono font-semibold text-accent-amber">
+              {dataLastUpdated
+                ? new Date(dataLastUpdated).toLocaleDateString()
+                : "2024-12-31"}
+            </span>
+            . All charts and KPIs remain functional.
+          </span>
+          <button
+            onClick={refresh}
+            disabled={isLoadingData}
+            className="ml-auto flex items-center gap-1.5 rounded-md bg-accent-amber/15 px-3 py-1 text-[11px] font-semibold text-accent-amber hover:bg-accent-amber/25 disabled:opacity-40"
+          >
+            <RefreshCw size={11} className={isLoadingData ? "animate-spin" : ""} />
+            Retry live
+          </button>
+        </div>
+      )}
       {/* Summary Cards */}
       {summaryStats && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -161,13 +183,30 @@ export default function ProductionOverview() {
           })}
         </div>
 
-        {dataLastUpdated && (
-          <div className="flex items-center gap-2 text-[10px] text-text-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-green animate-subtle-glow" />
-            EIA Open Data &middot;{" "}
-            {new Date(dataLastUpdated).toLocaleDateString()}
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {dataLastUpdated && (
+            <div className="flex items-center gap-2 text-[10px] text-text-secondary">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isStaleFallback
+                    ? "bg-accent-amber"
+                    : "bg-accent-green animate-subtle-glow"
+                }`}
+              />
+              {isStaleFallback ? "Cached" : "EIA Open Data"} &middot;{" "}
+              {new Date(dataLastUpdated).toLocaleDateString()}
+            </div>
+          )}
+          <button
+            onClick={refresh}
+            disabled={isLoadingData}
+            title="Re-fetch live EIA data"
+            className="flex items-center gap-1.5 rounded-md border border-border bg-bg-card px-2.5 py-1 text-[11px] font-semibold text-text-secondary transition-colors hover:border-accent-amber/40 hover:text-accent-amber disabled:opacity-40"
+          >
+            <RefreshCw size={11} className={isLoadingData ? "animate-spin" : ""} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Area Chart */}
