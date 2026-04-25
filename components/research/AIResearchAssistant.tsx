@@ -41,6 +41,7 @@ export default function AIResearchAssistant() {
   const productionData = useEnergyStore((s) => s.productionData);
   const selectedYear = useEnergyStore((s) => s.selectedYear);
   const selectedRegion = useEnergyStore((s) => s.selectedRegion);
+  const setSelectedRegion = useEnergyStore((s) => s.setSelectedRegion);
   const dataLastUpdated = useEnergyStore((s) => s.dataLastUpdated);
   const wtiPrice = useEnergyStore((s) => s.wtiPrice);
   const wtiAsOf = useEnergyStore((s) => s.wtiAsOf);
