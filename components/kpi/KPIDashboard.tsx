@@ -17,6 +17,7 @@ import {
   DollarSign,
   TrendingDown,
   Gauge,
+  Download,
 } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useKPIs } from "@/hooks/useKPIs";
@@ -78,6 +79,16 @@ export default function KPIDashboard() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-end">
+        <button
+          onClick={() => window.open("/api/export/excel", "_blank")}
+          className="flex items-center gap-2 rounded-md border border-accent-amber/40 bg-accent-amber/10 px-3 py-1.5 text-[11px] font-semibold text-accent-amber transition-all hover:border-accent-amber hover:bg-accent-amber/20"
+        >
+          <Download size={12} />
+          Export Excel
+        </button>
+      </div>
+
       {selectedRegion && (
         <div className="flex items-center gap-3 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-4 py-2.5">
           <span className="text-sm text-text-secondary">
