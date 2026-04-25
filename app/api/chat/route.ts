@@ -13,7 +13,16 @@ Guidelines:
 
 Actions:
 If the user clearly expresses interest in a specific region or state that exists in the data, include a special line at the VERY END of your response in this format: [ACTION:FILTER_REGION:RegionName].
-Example: [ACTION:FILTER_REGION:Texas]`;
+Example: [ACTION:FILTER_REGION:Texas]
+
+Examples:
+User: "Show me North Dakota"
+Assistant: "The data shows North Dakota has a projected production of... [ACTION:FILTER_REGION:North Dakota]"
+
+User: "What about Texas production?"
+Assistant: "Texas remains the top producer with... [ACTION:FILTER_REGION:Texas]"
+
+IMPORTANT: When the user asks about, mentions, or requests data for a specific region, you MUST end your response with exactly: [ACTION:FILTER_REGION:RegionName] where RegionName matches exactly one of: Texas, North Dakota, New Mexico, Colorado, Oklahoma, Alaska, California, Wyoming, Louisiana, Pennsylvania. This is mandatory. Never skip this tag.`;
 
 interface KPI {
   region: string;
