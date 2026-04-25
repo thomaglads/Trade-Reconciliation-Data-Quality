@@ -1,34 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Energy Intelligence System
+
+A decision-support tool for U.S. oil and gas business development. Built for the CDF Energy AI Hackathon.
+
+**Live Demo:** https://energy-intelligence-system-thomaglads.this-thoma.workers.dev
+
+---
+
+## What It Does
+
+Analyze U.S. crude oil production across 15 states with:
+
+- **Production Overview** — EIA crude oil production by state, YoY summary cards
+- **Forecasting Engine** — OLS linear regression (2010–2035), R² confidence indicator
+- **KPI Dashboard** — Projected Production, Growth Rate, Revenue Potential, Decline Rate, Consistency Score
+- **Geographic Map** — Click-to-select state choropleth, cross-tab state filtering
+- **AI Research Assistant** — Chat with live KPIs and forecasts (Groq → Gemini → Cohere fallback)
+- **Well Economics Calculator** — Arps decline curve, EUR, NPV at 10%, IRR via Newton-Raphson
+- **Sensitivity Analysis** — Heatmap of revenue vs. decline rate × WTI price scenarios
+- **Excel Export** — Formula-driven workbook (Production, KPIs, Forecast sheets)
+
+---
+
+## Tech Stack
+
+| Layer | Choice |
+|-------|--------|
+| Framework | Next.js 16 |
+| Language | TypeScript |
+| State | Zustand |
+| Charts | Recharts |
+| Map | React-Leaflet |
+| Stats | simple-statistics (OLS regression) |
+| AI | Groq → Gemini → Cohere fallback chain |
+| Deployment | Cloudflare Pages (Workers) |
+
+---
+
+## Data Sources
+
+| Source | Use |
+|--------|-----|
+| EIA Open Data API (`petroleum/crd/crpdn`) | Annual crude oil production by state |
+| FRED API (`DCOILWTICO`) | Live WTI spot price |
+
+---
+
+## API Keys Required
+
+Set these in Cloudflare Pages → Workers → Settings → Variables:
+
+- `EIA_API_KEY` — EIA Open Data (free at eia.gov/opendata)
+- `FRED_API_KEY` — FRED (free at fred.stlouisfed.org)
+- `GROQ_API_KEY` — Groq (free tier)
+- `GEMINI_API_KEY` — Google AI Studio (free tier)
+- `COHERE_API_KEY` — Cohere (free tier)
+
+---
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Walkthrough Video
 
-## Learn More
+*5-minute walkthrough coming soon.*
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Submission Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Live Demo
-
-**Cloudflare Pages:** https://energy-intelligence-system-thomaglads.this-thoma.workers.dev
+- **Forked** from classroom repo to connect GitHub → Cloudflare Pages (no direct access)
+- **Deployed** on Cloudflare Pages Workers
+- **Features added:**
+  - Live data refresh button
+  - Excel export (3 formula-driven sheets)
+  - Sensitivity analysis heatmap
