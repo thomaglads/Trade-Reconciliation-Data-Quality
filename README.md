@@ -1,83 +1,36 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/vvE-nkdH)
-# CDF Energy AI Hackathon
-**Live URL:** https://energy-intelligence-system-nine.vercel.app
-**Walkthrough Video:** see [`docs/walkthrough.md`](./docs/walkthrough.md)
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Welcome! This is your personal repository for the CDF Energy AI Hackathon. The problem statement is included in this repo — read it carefully before you start.
+## Getting Started
 
----
+First, run the development server:
 
-## 📋 Problem Statement
-See [`problem_statement.md`](./problem_statement.md) for the full brief.
-
----
-
-## 🗂️ Repo Structure
-```
-├── README.md               # This file — live URL and submission checklist
-├── PROBLEM_STATEMENT.md    # Full hackathon brief
-├── planning/
-│   └── PLANNING.md         # Your planning document (fill this out first)
-├── src/                    # Your application code goes here
-└── docs/
-    ├── walkthrough.md      # Link to your 5-minute walkthrough video
-    ├── architecture.md     # Your architecture overview and data flow
-    ├── kpi_definitions.md  # Definitions and logic for each KPI you built
-    └── reflection.md       # What you built, tradeoffs, AI tools used
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
----
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## 🚀 Getting Started
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-1. **Read the problem statement** — [`PROBLEM_STATEMENT.md`](./PROBLEM_STATEMENT.md)
-2. **Fill out your planning document** — [`planning/PLANNING.md`](./planning/PLANNING.md) before writing any code
-3. **Build your solution** inside the `src/` directory
-4. **Deploy** to Vercel, Netlify, Streamlit Cloud, Railway, or similar — set your API keys as environment variables in your hosting dashboard, never in the repo
-5. **Update this README** with your live URL and reflections before the deadline
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
----
+## Learn More
 
-## 📦 Submission Checklist
+To learn more about Next.js, take a look at the following resources:
 
-Push to your designated repository before the **5-day deadline**. Your repo state at the deadline is your submission.
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-- [ ] Live deployment URL added at the top of this README — **mandatory**
-- [ ] Completed planning document in `planning/PLANNING.md`
-- [ ] Working application in `src/`
-- [ ] `docs/walkthrough.md` — walkthrough video link filled in
-- [ ] `docs/architecture.md` — architecture overview and data flow filled in
-- [ ] `docs/kpi_definitions.md` — all KPIs defined with calculation logic
-- [ ] `docs/reflection.md` — reflection filled in
-- [ ] Clean commit history — see note below
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
----
+## Deploy on Vercel
 
-## 🎥 Video Requirements
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Your 5-minute walkthrough video is mandatory. It must cover:
-
-- What you built and why
-- How your system works end to end
-- Your forecasting approach and its assumptions
-- KPI definitions and how they support business decisions
-- System walkthrough including the year selector in action
-- How you used AI and what value it adds
-- Key insights and any investment recommendations surfaced by the system
-
-Link your video in `docs/walkthrough.md` before the deadline.
-
----
-
-## 📝 A Note on Commit History
-
-Your git commit history is part of the evaluation. Here is what a clean history looks like:
-
-- **Commit regularly** — at least once per meaningful chunk of work (e.g. "Add EIA data ingestion", "Build forecasting engine", "Surface Projected Production KPI")
-- **Write descriptive messages** — not "fix", "update", or "asdf". A good message tells someone what changed and why
-- **Do not squash everything into one commit** at the end — we should be able to follow your progress through the history
-- **Do not commit API keys, `.env` files, or `node_modules`** — use `.gitignore`
-
-Think of your commit history as a log of how you think and work, not just a save button.
-
----
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

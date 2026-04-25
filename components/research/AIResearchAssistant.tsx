@@ -93,12 +93,22 @@ export default function AIResearchAssistant() {
         }),
       });
       const data = await res.json();
+      let content = data.response ?? "AI provider not configured.";
+
+      // Parse actions
+      const actionMatch = content.match(/\[ACTION:FILTER_REGION:(.+?)\]/);
+      if (actionMatch) {
+        const region = actionMatch[1];
+        if (CONTEXT_REGIONS.includes(region)) {
+          setSelectedRegion(region);
+        }
+        content = content.replace(/\[ACTION:FILTER_REGION:(.+?)\]/, "").trim();
+      }
+
       addChatMessage({
         id: `ai-${Date.now()}`,
         role: "assistant",
-        content:
-          data.response ??
-          "AI provider not configured. Add GROQ_API_KEY, GEMINI_API_KEY, or COHERE_API_KEY to .env.local.",
+        content,
         timestamp: Date.now(),
         isDataBacked: data.isDataBacked ?? false,
       });

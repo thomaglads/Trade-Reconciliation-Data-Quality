@@ -44,6 +44,26 @@ export function computeKPIs(
       ? yoyValues.reduce((s, v) => s + v, 0) / yoyValues.length
       : 0;
 
+  // Consistency Score: 0-100. Inverse of the coefficient of variation
+  // of the last 10 years of historical data. Higher is more stable.
+  const history = forecastPoints
+    .filter((p) => p.year <= selectedYear && p.actual != null)
+    .slice(-10)
+    .map((p) => p.actual!);
+
+  let consistencyScore = 0;
+  if (history.length >= 3) {
+    const mean = history.reduce((a, b) => a + b, 0) / history.length;
+    const variance =
+      history.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / history.length;
+    const stdDev = Math.sqrt(variance);
+    const cv = mean > 0 ? stdDev / mean : 1;
+    // Map CV to 0-100 score. CV of 0 = 100, CV of 0.2+ = 0 (for energy production, 20% vol is high)
+    consistencyScore = Math.max(0, Math.min(100, (1 - cv / 0.2) * 100));
+  } else {
+    consistencyScore = 50; // Neutral if not enough data
+  }
+
   return {
     region,
     year: selectedYear,
@@ -51,5 +71,6 @@ export function computeKPIs(
     growthRate: Math.round(growthRate * 100) / 100,
     revenuePotential: Math.round(revenuePotential),
     declineRate: Math.round(declineRate * 100) / 100,
+    consistencyScore: Math.round(consistencyScore),
   };
 }

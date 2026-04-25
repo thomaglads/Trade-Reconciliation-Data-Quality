@@ -12,9 +12,9 @@ A 5-tab Energy Intelligence dashboard for U.S. crude oil business development:
 
 **Bonus:** A Well Economics Calculator with Arps exponential decline (`q(t) = IP·e^(-Di·t)`), EUR, NPV at 10%, IRR via Newton-Raphson, and payback. Plus a data verification panel that shows the raw EIA series alongside the regression so judges can audit any forecast.
 
-What works: live EIA data on every state, deterministic forecasts, all four KPIs, AI fallback chain, cross-tab map filtering, well economics math validated against published Permian/Bakken/Eagle Ford type curves.
+What works: live EIA data on every state, deterministic forecasts, all five KPIs (including Consistency Score), AI fallback chain with automatic UI filtering actions, cross-tab map filtering, well economics math validated against published Permian/Bakken/Eagle Ford type curves.
 
-What's not in scope: Consistency Score KPI (the math is computed but not surfaced), basin-level GeoJSON boundaries, sensitivity heatmap, Excel export with formulas.
+What's not in scope: basin-level GeoJSON boundaries, sensitivity heatmap, Excel export with formulas.
 
 ## What I'd Do Differently
 

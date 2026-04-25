@@ -51,6 +51,7 @@ export interface KPISet {
   growthRate: number;          // percentage YoY
   revenuePotential: number;    // USD
   declineRate: number;         // percentage (negative = declining)
+  consistencyScore: number;    // 0-100 (reliability of production)
 }
 
 // ── AI / Chat ───────────────────────────────────────────────────────

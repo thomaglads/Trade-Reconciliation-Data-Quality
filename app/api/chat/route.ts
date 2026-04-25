@@ -9,7 +9,11 @@ Guidelines:
 - When the user has a region filter active, prioritize analysis of that region.
 - Reference projected production, growth rate, revenue potential, and decline rate from the KPIs when relevant.
 - Be concise and decision-oriented. Use short bullet points.
-- If the data block is empty or missing a value, say so explicitly rather than inventing a number.`;
+- If the data block is empty or missing a value, say so explicitly rather than inventing a number.
+
+Actions:
+If the user clearly expresses interest in a specific region or state that exists in the data, include a special line at the VERY END of your response in this format: [ACTION:FILTER_REGION:RegionName].
+Example: [ACTION:FILTER_REGION:Texas]`;
 
 interface KPI {
   region: string;

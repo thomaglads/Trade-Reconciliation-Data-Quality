@@ -16,6 +16,7 @@ import {
   TrendingUp,
   DollarSign,
   TrendingDown,
+  Gauge,
 } from "lucide-react";
 import { useEIAData } from "@/hooks/useEIAData";
 import { useKPIs } from "@/hooks/useKPIs";
@@ -67,7 +68,9 @@ export default function KPIDashboard() {
     const declining = kpis.filter((k) => k.declineRate < 0);
     const avgDecline =
       declining.reduce((s, k) => s + k.declineRate, 0) / (declining.length || 1);
-    return { totalProd, avgGrowth, totalRev, avgDecline };
+    const avgConsistency =
+      kpis.reduce((s, k) => s + k.consistencyScore, 0) / kpis.length;
+    return { totalProd, avgGrowth, totalRev, avgDecline, avgConsistency };
   }, [kpis]);
 
   if (dataError) return <DataError error={dataError} />;
@@ -113,12 +116,12 @@ export default function KPIDashboard() {
             tone={totals.avgGrowth >= 0 ? "green" : "red"}
           />
           <KPICard
-            icon={<DollarSign size={14} />}
-            label="Revenue Potential"
-            value={formatMoneyKMB(totals.totalRev)}
-            unit="@ $75 WTI"
-            subtitle="Production × price"
-            tone="amber"
+            icon={<Gauge size={14} />}
+            label="Consistency Score"
+            value={`${Math.round(totals.avgConsistency)}/100`}
+            unit="Stability"
+            subtitle="Higher is more reliable"
+            tone={totals.avgConsistency > 70 ? "green" : totals.avgConsistency > 40 ? "amber" : "red"}
           />
           <KPICard
             icon={<TrendingDown size={14} />}
@@ -183,6 +186,7 @@ export default function KPIDashboard() {
                 <th className="py-3 pr-4 text-right">Production</th>
                 <th className="py-3 pr-4 text-right">Growth</th>
                 <th className="py-3 pr-4 text-right">Revenue</th>
+                <th className="py-3 pr-4 text-right">Consistency</th>
                 <th className="py-3 text-right">Decline</th>
               </tr>
             </thead>
@@ -213,6 +217,19 @@ export default function KPIDashboard() {
                     </td>
                     <td className="py-3 pr-4 text-right font-mono text-accent-amber">
                       {formatMoneyKMB(k.revenuePotential)}
+                    </td>
+                    <td className="py-3 pr-4 text-right font-mono">
+                      <span
+                        className={
+                          k.consistencyScore > 70
+                            ? "text-accent-green"
+                            : k.consistencyScore > 40
+                            ? "text-accent-amber"
+                            : "text-accent-red"
+                        }
+                      >
+                        {k.consistencyScore}
+                      </span>
                     </td>
                     <td
                       className={`py-3 text-right font-mono ${
