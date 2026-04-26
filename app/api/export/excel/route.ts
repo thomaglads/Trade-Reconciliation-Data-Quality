@@ -22,10 +22,10 @@ const KPI_REGIONS = [
 function olsForecast(values: number[], years: number[], targetYear: number): number {
   const n = values.length;
   if (n < 2) return values[0] ?? 0;
-  const sumX = years.reduce((a: number, b: number) => a + b, 0);
-  const sumY = values.reduce((a: number, b: number) => a + b, 0);
-  const sumXY = years.reduce((a: number, x: number, i: number) => a + x * values[i], 0);
-  const sumX2 = years.reduce((a: number, x: number) => a + x * x, 0);
+  const sumX = years.reduce<number>((a, b) => a + b, 0);
+  const sumY = values.reduce<number>((a, b) => a + b, 0);
+  const sumXY = years.reduce<number>((a, x, i) => a + x * values[i], 0);
+  const sumX2 = years.reduce<number>((a, x) => a + x * x, 0);
   const denom = n * sumX2 - sumX * sumX;
   if (Math.abs(denom) < 1e-10) return values[values.length - 1];
   const m = (n * sumXY - sumX * sumY) / denom;
@@ -111,10 +111,10 @@ export async function GET() {
         const prev = i > 0 ? values[years.indexOf(declineYears[i - 1])] : null;
         return prev ? ((actual - prev) / prev) * 100 : 0;
       });
-      const declineRate = declineVals.reduce((a: number, b: number) => a + b, 0) / (declineVals.length || 1);
+      const declineRate = declineVals.reduce<number>((a, b) => a + b, 0) / (declineVals.length || 1);
 
-      const means = values.length > 0 ? values.reduce((a: number, b: number) => a + b, 0) / values.length : 1;
-      const variance = values.reduce((a: number, b: number) => a + Math.pow(b - means, 2), 0) / (values.length || 1);
+      const means = values.length > 0 ? values.reduce<number>((a, b) => a + b, 0) / values.length : 1;
+      const variance = values.reduce<number>((a, b) => a + Math.pow(b - means, 2), 0) / (values.length || 1);
       const consistencyScore = Math.max(0, Math.min(100, 100 - (Math.sqrt(variance) / means) * 50));
 
       kpiSheet.addRow([
@@ -152,16 +152,16 @@ export async function GET() {
     const txVals = txSorted.map((d: { value: number }) => d.value);
 
 const n = txYears.length;
-  const sumX = txYears.reduce((a: number, b: number) => a + b, 0);
-  const sumY = txVals.reduce((a: number, b: number) => a + b, 0);
-  const sumXY = txYears.reduce((a: number, x: number, i: number) => a + x * txVals[i], 0);
-  const sumX2 = txYears.reduce((a: number, x: number) => a + x * x, 0);
+  const sumX = txYears.reduce<number>((a, b) => a + b, 0);
+  const sumY = txVals.reduce<number>((a, b) => a + b, 0);
+  const sumXY = txYears.reduce<number>((a, x, i) => a + x * txVals[i], 0);
+  const sumX2 = txYears.reduce<number>((a, x) => a + x * x, 0);
   const denom = n * sumX2 - sumX * sumX;
   const slope = Math.abs(denom) > 1e-10 ? (n * sumXY - sumX * sumY) / denom : 0;
   const intercept = Math.abs(denom) > 1e-10 ? (sumY - slope * sumX) / n : txVals[txVals.length - 1];
   const meanY = sumY / (n || 1);
-  const ssTot = txVals.reduce((a: number, b: number) => a + Math.pow(b - meanY, 2), 0);
-  const ssRes = txYears.reduce((a: number, x: number, i: number) => a + Math.pow(txVals[i] - (slope * x + intercept), 2), 0);
+  const ssTot = txVals.reduce<number>((a, b) => a + Math.pow(b - meanY, 2), 0);
+  const ssRes = txYears.reduce<number>((a, x, i) => a + Math.pow(txVals[i] - (slope * x + intercept), 2), 0);
     const rSquared = ssTot > 0 ? 1 - ssRes / ssTot : 0;
     const se = Math.sqrt(ssRes / Math.max(1, n - 2));
 
