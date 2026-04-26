@@ -111,10 +111,10 @@ export async function GET() {
         const prev = i > 0 ? values[years.indexOf(declineYears[i - 1])] : null;
         return prev ? ((actual - prev) / prev) * 100 : 0;
       });
-      const declineRate = declineVals.reduce((a, b) => a + b, 0) / (declineVals.length || 1);
+      const declineRate = declineVals.reduce((a: number, b: number) => a + b, 0) / (declineVals.length || 1);
 
-      const means = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 1;
-      const variance = values.reduce((a, b) => a + Math.pow(b - means, 2), 0) / (values.length || 1);
+      const means = values.length > 0 ? values.reduce((a: number, b: number) => a + b, 0) / values.length : 1;
+      const variance = values.reduce((a: number, b: number) => a + Math.pow(b - means, 2), 0) / (values.length || 1);
       const consistencyScore = Math.max(0, Math.min(100, 100 - (Math.sqrt(variance) / means) * 50));
 
       kpiSheet.addRow([
