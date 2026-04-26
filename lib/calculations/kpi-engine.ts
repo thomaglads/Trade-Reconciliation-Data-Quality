@@ -41,7 +41,7 @@ export function computeKPIs(
   }
   const declineRate =
     yoyValues.length > 0
-      ? yoyValues.reduce((s, v) => s + v, 0) / yoyValues.length
+      ? yoyValues.reduce((s: number, v: number) => s + v, 0) / yoyValues.length
       : 0;
 
   // Consistency Score: 0-100. Inverse of the coefficient of variation
@@ -53,9 +53,9 @@ export function computeKPIs(
 
   let consistencyScore = 0;
   if (history.length >= 3) {
-    const mean = history.reduce((a, b) => a + b, 0) / history.length;
+    const mean = history.reduce((a: number, b: number) => a + b, 0) / history.length;
     const variance =
-      history.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / history.length;
+      history.reduce((a: number, b: number) => a + Math.pow(b - mean, 2), 0) / history.length;
     const stdDev = Math.sqrt(variance);
     const cv = mean > 0 ? stdDev / mean : 1;
     // Map CV to 0-100 score. CV of 0 = 100, CV of 0.2+ = 0 (for energy production, 20% vol is high)
